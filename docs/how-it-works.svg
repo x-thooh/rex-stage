@@ -37,7 +37,7 @@
 
   <rect x="52" y="160" width="200" height="58" rx="9" fill="#1e2536" stroke="#334155"/>
   <text x="64" y="182" fill="#f1f5f9" font-family="-apple-system,sans-serif" font-size="12.5" font-weight="600">Coding Agents &amp; Shell</text>
-  <text x="64" y="202" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10.5">rexstage open · diff · context</text>
+  <text x="64" y="202" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10.5">rex-stage open · diff · context</text>
 
   <rect x="52" y="230" width="200" height="58" rx="9" fill="#1e2536" stroke="#334155"/>
   <text x="64" y="252" fill="#f1f5f9" font-family="-apple-system,sans-serif" font-size="12.5" font-weight="600">Triggers (Zero Friction)</text>

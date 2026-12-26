@@ -268,5 +268,5 @@ enum RexChrome {
 func orNull(_ v: Any?) -> Any { v ?? NSNull() }
 
 func log(_ s: String) {
-  try? FileHandle.standardError.write(contentsOf: Data(("[rexstage] " + s + "\n").utf8))
+  try? FileHandle.standardError.write(contentsOf: Data(("[rex-stage] " + s + "\n").utf8))
 }

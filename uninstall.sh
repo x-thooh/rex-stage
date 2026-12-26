@@ -5,7 +5,7 @@ config_file="${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}"
 config="$(dirname "$config_file")"
 appdir="${APPDIR:-$HOME/Applications}"
 bindir="${PREFIX:-$HOME/.local}/bin"
-cli="$bindir/rexstage"
+cli="$bindir/rex-stage"
 [ -x "$cli" ] || cli="$bindir/rexweb"
 
 if [ -x "$cli" ]; then
@@ -45,23 +45,24 @@ pkill -x RexStage 2>/dev/null || true
 pkill -x RexWeb 2>/dev/null || true
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$appdir/RexStage.app" 2>/dev/null || true
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$appdir/RexWeb.app" 2>/dev/null || true
-rm -rf "$appdir/RexStage.app" "$appdir/RexWeb.app" "$bindir/rexstage"
+rm -rf "$appdir/RexStage.app" "$appdir/RexWeb.app" "$bindir/rex-stage"
+rm -f "$bindir/rexstage"
 if [ -L "$bindir/rexweb" ]; then
   link_target="$(readlink "$bindir/rexweb" 2>/dev/null || true)"
   case "$link_target" in
-    *rexstage*|*RexStage*|*RexWeb*) rm -f "$bindir/rexweb" ;;
+    *rex-stage*|*RexStage*|*RexWeb*) rm -f "$bindir/rexweb" ;;
   esac
 fi
 
 rm -rf "$config/rexstage" "$config/rexweb"
-if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rexstage|rexweb)[\"']" "$config_file"; then
+if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rex-stage|rexweb)[\"']" "$config_file"; then
   backup="$(mktemp)"
   cp "$config_file" "$backup"
   # Remove both single-line and multi-line require("rexstage").setup{ ... } blocks cleanly.
   awk '
     BEGIN { skip = 0; depth = 0 }
     {
-      if (!skip && $0 ~ /require[[:space:]]*\(?["'\''](rexstage|rexweb)["'\'']/) {
+      if (!skip && $0 ~ /require[[:space:]]*\(?["'\''](rex-stage|rexweb)["'\'']/) {
         line = $0
         opens = gsub(/\{/, "{", line)
         closes = gsub(/\}/, "}", line)
@@ -84,7 +85,7 @@ if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rexstage|rexw
   ' "$backup" > "$config_file"
   if command -v rex >/dev/null 2>&1 && rex config check --help >/dev/null 2>&1 && ! rex config check "$config_file" >/dev/null 2>&1; then
     cp "$backup" "$config_file"
-    echo "warning: couldn't safely edit $config_file automatically; remove the rexstage require() block manually." >&2
+    echo "warning: couldn't safely edit $config_file automatically; remove the rex-stage require() block manually." >&2
   fi
   rm -f "$backup"
 fi
@@ -99,8 +100,8 @@ if [ "${1:-}" = "--purge" ]; then
     "$HOME/Library/HTTPStorages/dev.coey.rexweb" "$HOME/Library/Saved Application State/dev.coey.rexweb.savedState" \
     "$HOME/Library/Preferences/dev.coey.rexweb.plist"
   rm -f "$config_file.before-rexstage" "$config_file.before-rexweb"
-  echo "removed rexstage, its settings, and its cookies and site data"
+  echo "removed rex-stage, its settings, and its cookies and site data"
 else
-  echo "removed rexstage. Its settings, cookies, and site data are still in ~/.rexstage and ~/Library."
+  echo "removed rex-stage. Its settings, cookies, and site data are still in ~/.rexstage and ~/Library."
   echo "Run ./uninstall.sh --purge to delete them too."
 fi

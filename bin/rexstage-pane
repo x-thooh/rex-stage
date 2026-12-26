@@ -7,7 +7,7 @@ set -u
 shopt -s execfail
 PATH="$PATH:/usr/bin:/opt/homebrew/bin:/usr/local/bin"
 
-command -v jq >/dev/null 2>&1 || { printf '  rexstage needs jq. Install it with: brew install jq\n'; sleep 3600; exit 1; }
+command -v jq >/dev/null 2>&1 || { printf '  rex-stage needs jq. Install it with: brew install jq\n'; sleep 3600; exit 1; }
 
 url="${1:-}"
 cfg="$HOME/.rexstage/config.json"
@@ -149,7 +149,7 @@ ensure_app() {
   show "$(dim_line "rexstage · starting RexStage…")"
   open -g "$app"
   for _ in $(seq 1 50); do post /health '{}' 1 | jq -e '.ok == true' >/dev/null 2>&1 && return 0; sleep 0.1; done
-  show "$(dim_line "rexstage · RexStage didn't start. Run: rexstage doctor")"
+  show "$(dim_line "rexstage · RexStage didn't start. Run: rex-stage doctor")"
   return 1
 }
 
@@ -160,7 +160,7 @@ register() {
   if jq -e '.id' >/dev/null 2>&1 <<<"$out"; then
     render_info "$out"
   else
-    show "$(dim_line "rexstage · couldn't register: $(jq -r '.error // "no answer"' <<<"$out" 2>/dev/null). Run: rexstage doctor")"
+    show "$(dim_line "rexstage · couldn't register: $(jq -r '.error // "no answer"' <<<"$out" 2>/dev/null). Run: rex-stage doctor")"
   fi
 }
 

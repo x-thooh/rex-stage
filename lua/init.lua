@@ -1,4 +1,4 @@
--- rexstage: native WebKit multi-tab stage panes for Rex.
+-- rex-stage: native WebKit multi-tab stage panes for Rex.
 --
 -- Add this to ~/.config/rex/init.lua:
 --

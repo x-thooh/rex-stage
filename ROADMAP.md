@@ -6,7 +6,7 @@
 
 ## Shipped: Milestone 1 — Foundation, Rename & Core UX (`v0.4.0`)
 
-- [x] Full rename & seamless migration (`RexWeb.app` → `RexStage.app`, `dev.wuyuxiang.rexstage`, `rexstage` CLI + `rexweb` compat alias, `~/.rexstage/`, `require("rexstage").setup{}`)
+- [x] Full rename & seamless migration (`RexWeb.app` → `RexStage.app`, `dev.wuyuxiang.rexstage`, `rex-stage` CLI + `rexweb` compat alias, `~/.rexstage/`, `require("rexstage").setup{}`)
 - [x] Modular Swift architecture under `Sources/` with zero-SPM fast `swiftc` builds
 - [x] Decoupled `StageTarget` / `StageKind` model (`web`, `html`, `markdown`, `image`, `video`, `audio`, `pdf`) separating logical target from internal render URL
 - [x] Multi-tab state persistence across `RexStage` restarts (`~/.rexstage/state.json`)
@@ -30,14 +30,14 @@
 ## Shipped: Milestone 3 — Offline Markdown Viewer + Zero-Friction Entrypoints (`v0.7.0`)
 
 - [x] **Offline Markdown Viewer (`.md`, `.mdx`, `.mmd`, `.mermaid`)** — zero CDN (`marked`, `highlight.js`, lazy `mermaid` with SVG cache & `katex`), YAML frontmatter, GitHub Alerts, scroll-anchor-preserving reload, worktree-root relative assets/links
-- [x] **Smart Routing + Entrypoint Loop** — `open_mode: smart`, cursor-anchored **Open With HUD** (`Shift`/`Option` + `Cmd`-click), `Cmd-O` external handoff, CLI stdin piping (`rexstage open - --md/--html/--mermaid`), Yazi & `rex-shelf` integration
+- [x] **Smart Routing + Entrypoint Loop** — `open_mode: smart`, cursor-anchored **Open With HUD** (`Shift`/`Option` + `Cmd`-click), `Cmd-O` external handoff, CLI stdin piping (`rex-stage open - --md/--html/--mermaid`), Yazi & `rex-shelf` integration
 
 ---
 
 ## Shipped: Milestone 4 — Agent Collaboration Differentiators (`v0.8.0`)
 
-- [x] **Visual Iteration Diff (Image Before/After Compare)** — lossless in-memory previous version on overwrite (`D` / `B`) + `rexstage diff <before> <after>` CLI
-- [x] **Stage → Agent Context Handoff** — `Shift+Cmd+C` & `rexstage context [-b BLOCK] [--screenshot]`, Video Frame PNG capture (`S`)
+- [x] **Visual Iteration Diff (Image Before/After Compare)** — lossless in-memory previous version on overwrite (`D` / `B`) + `rex-stage diff <before> <after>` CLI
+- [x] **Stage → Agent Context Handoff** — `Shift+Cmd+C` & `rex-stage context [-b BLOCK] [--screenshot]`, Video Frame PNG capture (`S`)
 - [x] **Original Visuals & Notices** — original `docs/hero.png`, `docs/how-it-works.svg`, `THIRD_PARTY_NOTICES.md`, reproducible `scripts/vendor-md.sh`
 
 ---
@@ -58,7 +58,7 @@
 
 - [x] **Forwarding-Safe Read-Only Media Plane** — root-relative `/m/<mediaToken>/...` assets, `127.0.0.1` / `localhost` / Tailscale `*.ts.net` host validation, persistent read-only `~/.rexstage/media-token` surviving restarts, strictly isolated from `127.0.0.1:18802` control plane
 - [x] **Remote Stage Hub (`/m/<mediaToken>/r/<shortID>`)** — mobile-first & desktop responsive web UI with slide-over drawer switching across all open Mac Stage tabs and auto-captured Inbox deliverables
-- [x] **Interactive Remote Pane & `rexstage remote` CLI** — compact mobile-friendly `rexstage-pane` terminal card (`Enter`/`o`/`1-9` auto-targeting connected iOS/Tailscale Rex clients via `rex open -C`), self-`exec` auto-upgrade on install, atomic `Makefile` bundle swap, native macOS `AppIcon.icns`
+- [x] **Interactive Remote Pane & `rex-stage remote` CLI** — compact mobile-friendly `rexstage-pane` terminal card (`Enter`/`o`/`1-9` auto-targeting connected iOS/Tailscale Rex clients via `rex open -C`), self-`exec` auto-upgrade on install, atomic `Makefile` bundle swap, native macOS `AppIcon.icns`
 
 ---
 

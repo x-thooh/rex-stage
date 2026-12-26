@@ -20,8 +20,8 @@ Coding agents produce web apps, HTML reports, Markdown specs, diagrams, screensh
 
 - **One place for everything agents output** — Live dev servers, HTML reports, offline Markdown (with Mermaid & KaTeX), images, videos/audio, and PDFs—all in the same workspace beside your terminal, auto-reloading as files change.
 - **Visual diff & frame-by-frame review** — When an agent updates a screenshot or UI capture, drag the split slider (`D`) or hold `B` to compare Before vs. After in place; step through recordings frame-by-frame (`,`/`.`) and grab any frame as PNG (`S`).
-- **Send what you see back to your agent** — Press `Shift-Cmd-C` (or run `rexstage context --screenshot`) to copy the exact file, active Markdown section, selected text, video timecode, and screenshot straight into your agent prompt.
-- **Inspect from your phone or remote Mac** — Browse every open Mac preview from iPhone, iPad, or a remote Mac over Rex's built-in Tailscale tunnel (`rexstage remote`)—no manual port forwarding, no exposed control API.
+- **Send what you see back to your agent** — Press `Shift-Cmd-C` (or run `rex-stage context --screenshot`) to copy the exact file, active Markdown section, selected text, video timecode, and screenshot straight into your agent prompt.
+- **Inspect from your phone or remote Mac** — Browse every open Mac preview from iPhone, iPad, or a remote Mac over Rex's built-in Tailscale tunnel (`rex-stage remote`)—no manual port forwarding, no exposed control API.
 - **Never hijacks your default browser** — Local files and `localhost` open beside your terminal; normal web links keep opening in your usual browser, and `Cmd-O` hands any file to an external app anytime.
 
 ## Install
@@ -32,17 +32,17 @@ Requires macOS 14+, [Rex](https://www.superlogical.com/rex/docs/installation), a
 curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh | sh
 ```
 
-*(Downloads the prebuilt app from GitHub Releases when available, or builds from source automatically. Update anytime with `rexstage update` (or `rexstage update --check`); uninstall with `~/.local/share/rexstage/uninstall.sh`.)*
+*(Downloads the prebuilt app from GitHub Releases when available, or builds from source automatically. Update anytime with `rex-stage update` (or `rex-stage update --check`); uninstall with `~/.local/share/rexstage/uninstall.sh`.)*
 
 ## Quick Start
 
 ```sh
-rexstage open localhost:3000                 # preview a local dev server beside your terminal
-rexstage open ./README.md                    # offline Markdown + Mermaid + KaTeX
-rexstage diff ./before.png ./after.png       # interactive Before/After image diff
-rexstage open ./demo.mp4                     # video player with frame step & PNG capture
-rexstage remote                              # open Remote Stage Hub on iPhone / remote Mac
-rexstage context --screenshot                # send current preview context back to your agent
+rex-stage open localhost:3000                 # preview a local dev server beside your terminal
+rex-stage open ./README.md                    # offline Markdown + Mermaid + KaTeX
+rex-stage diff ./before.png ./after.png       # interactive Before/After image diff
+rex-stage open ./demo.mp4                     # video player with frame step & PNG capture
+rex-stage remote                              # open Remote Stage Hub on iPhone / remote Mac
+rex-stage context --screenshot                # send current preview context back to your agent
 ```
 
 ## Key Shortcuts
@@ -55,7 +55,7 @@ rexstage context --screenshot                # send current preview context back
 | `D` / `B` · `S` / `,` `.` · `T` | Image Diff · Video Frame PNG / Step · Markdown TOC (press `?` in viewers for more) |
 | `Enter` (in remote Rex pane) | Open Remote Stage Hub on iPhone / iPad / remote Mac |
 
-See [AGENTS.md](AGENTS.md) (`rexstage skill`) for full CLI and agent automation commands.
+See [AGENTS.md](AGENTS.md) (`rex-stage skill`) for full CLI and agent automation commands.
 
 ## More Rex Plugins
 

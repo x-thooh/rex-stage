@@ -1,10 +1,10 @@
-# RexStage (`rexstage` CLI) for coding agents
+# RexStage (`rex-stage` CLI) for coding agents
 
 RexStage gives each Rex tab a native, zero-flicker, multi-tab WebKit Stage pane
 for **Web pages, local HTML reports, offline Markdown (Mermaid/KaTeX/highlight),
 Images (with Before/After Diff), Videos/Audio (HTTP 206), PDFs, and Remote
 Stage Hub viewing on iPhone/iPad/remote Macs**. Print this guide at any time
-with `rexstage skill`. A `rexweb` compatibility symlink is also installed.
+with `rex-stage skill`. A `rexweb` compatibility symlink is also installed.
 
 ## Install
 
@@ -17,18 +17,18 @@ curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh |
 
 The script asks no questions, downloads a prebuilt macOS release (or builds
 from source automatically), migrates any legacy `~/.rexweb` config safely, and
-ends with `rexstage doctor`.
+ends with `rex-stage doctor`.
 
 ## Check it
 
 ```sh
-rexstage doctor        # one line per check; exits 1 if any check fails
-rexstage update        # update to latest release (--check to inspect)
+rex-stage doctor        # one line per check; exits 1 if any check fails
+rex-stage update        # update to latest release (--check to inspect)
 ```
 
 ## Use it
 
-`rexstage open <TARGET>` automatically reuses the stage pane belonging to your
+`rex-stage open <TARGET>` automatically reuses the stage pane belonging to your
 current Rex tab (opening a new tab, or focusing an existing tab if the same
 URL/file is already open). Relative local paths are automatically resolved. Pass
 `--new-pane` if you explicitly need a second side-by-side stage pane.
@@ -38,22 +38,22 @@ commands act on the most recently used stage pane, which may belong to another
 tab or session.
 
 ```sh
-id=$(rexstage open --focus=false localhost:3000) || echo "load failed: see stderr"
-rexstage open --focus=false ./report.html   # adds/focuses a tab in the same pane
-rexstage open --focus=false ./ROADMAP.md    # offline Markdown + Mermaid + KaTeX
-rexstage diff ./before.png ./after.png      # interactive Before/After split diff
-rexstage remote [-b "$id"] [--url-only]     # open Remote Stage Hub on iPhone / remote Mac
-rexstage context -b "$id" --screenshot      # structured Stage context for agents
-rexstage tabs -b "$id"                      # list tabs inside the pane
-rexstage tabs select 1 -b "$id"             # switch active tab (1-based)
-rexstage snapshot -b "$id"                  # numbered controls, then the page text
-rexstage click -b "$id" e3                  # refs last until the next snapshot
-rexstage type -b "$id" --submit e1 'hello'
-rexstage wait -b "$id" --text 'Saved'
-rexstage eval -b "$id" 'document.title'     # prints JSON
-rexstage screenshot -b "$id" /tmp/page.png
-rexstage mode [smart|stage|ask|external]    # view or change default Cmd+Click routing mode
-rexstage close -b "$id"
+id=$(rex-stage open --focus=false localhost:3000) || echo "load failed: see stderr"
+rex-stage open --focus=false ./report.html   # adds/focuses a tab in the same pane
+rex-stage open --focus=false ./ROADMAP.md    # offline Markdown + Mermaid + KaTeX
+rex-stage diff ./before.png ./after.png      # interactive Before/After split diff
+rex-stage remote [-b "$id"] [--url-only]     # open Remote Stage Hub on iPhone / remote Mac
+rex-stage context -b "$id" --screenshot      # structured Stage context for agents
+rex-stage tabs -b "$id"                      # list tabs inside the pane
+rex-stage tabs select 1 -b "$id"             # switch active tab (1-based)
+rex-stage snapshot -b "$id"                  # numbered controls, then the page text
+rex-stage click -b "$id" e3                  # refs last until the next snapshot
+rex-stage type -b "$id" --submit e1 'hello'
+rex-stage wait -b "$id" --text 'Saved'
+rex-stage eval -b "$id" 'document.title'     # prints JSON
+rex-stage screenshot -b "$id" /tmp/page.png
+rex-stage mode [smart|stage|ask|external]    # view or change default Cmd+Click routing mode
+rex-stage close -b "$id"
 ```
 
 - `open` prints the block ID, then waits for the target. If it fails to load, it
@@ -61,7 +61,7 @@ rexstage close -b "$id"
 - `open` accepts `http`/`https` URLs, bare ports (`3000`), `file://` URLs,
   relative or absolute local file paths (`.html`, `.md`/`.mdx`/`.mmd`,
   `.png`/`.jpg`/`.webp`/`.gif`/`.svg`, `.mp4`/`.mov`/`.webm`/`.mp3`/`.m4a`/`.wav`,
-  `.pdf`), and stdin piping (`rexstage open - --md` / `--html` / `--mermaid`).
+  `.pdf`), and stdin piping (`rex-stage open - --md` / `--html` / `--mermaid`).
   Local files automatically open in their native Stage viewer with live reload watching.
 - `remote` opens the mobile-first Remote Stage Hub on any connected remote
   iOS/Tailscale Rex client (using Rex's built-in localhost port forwarding over
@@ -76,18 +76,18 @@ rexstage close -b "$id"
 
 These commands open a macOS dialog. Don't run them unattended:
 
-- `rexstage links on` / `links off` (default browser confirmation)
-- `rexstage html-links on` / `html-links off` (default `.html` handler)
-- `rexstage route <group> on|off` (per-type file handler registration)
-- `rexstage cookies import` (Keychain prompt for "Chrome Safe Storage")
+- `rex-stage links on` / `links off` (default browser confirmation)
+- `rex-stage html-links on` / `html-links off` (default `.html` handler)
+- `rex-stage route <group> on|off` (per-type file handler registration)
+- `rex-stage cookies import` (Keychain prompt for "Chrome Safe Storage")
 
 ## When something breaks
 
-1. Run `rexstage doctor` and fix what it reports.
+1. Run `rex-stage doctor` and fix what it reports.
 2. Restart RexStage: `pkill -x RexStage`. Panes reconnect within 2 seconds and
    restore all open tabs from `~/.rexstage/state.json`.
 3. Read what the pane itself says: `rex capture -b "$id"`.
-4. Force reinstall or rebuild from source: `rexstage update --force` (or `rexstage update --from-source`).
+4. Force reinstall or rebuild from source: `rex-stage update --force` (or `rex-stage update --from-source`).
 
 ## How it talks
 

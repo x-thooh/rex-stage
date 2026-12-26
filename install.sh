@@ -85,8 +85,9 @@ install_prebuilt() {
   mv "$appdir/.RexStage.app.staging" "$appdir/RexStage.app"
   rm -rf "$appdir/.RexStage.app.old"
 
-  ln -sf "$appdir/RexStage.app/Contents/Resources/rexstage" "$bindir/rexstage"
-  ln -sf "$bindir/rexstage" "$bindir/rexweb"
+  ln -sf "$appdir/RexStage.app/Contents/Resources/rex-stage" "$bindir/rex-stage"
+  ln -sf "$bindir/rex-stage" "$bindir/rexweb"
+  if [ -L "$bindir/rex-stage" ]; then rm -f "$bindir/rex-stage"; fi
   mkdir -p "$config/rexstage"
   render_lua_init "$appdir/RexStage.app/Contents/Resources/init.lua" "$config/rexstage/init.lua"
   if [ -f "$appdir/RexStage.app/Contents/Resources/uninstall.sh" ]; then
@@ -142,14 +143,14 @@ if [ -f "$cfg" ] && jq -e 'type == "object"' "$cfg" >/dev/null 2>&1; then
   tmp="$(mktemp "$HOME/.rexstage/.config.XXXXXX")"
   jq --arg b "$rex_bin" '.rex_bin = $b' "$cfg" > "$tmp" && mv "$tmp" "$cfg"
 elif [ -f "$cfg" ]; then
-  echo "warning: $cfg isn't valid JSON, so rexstage ignores it. Fix it, then run install again." >&2
+  echo "warning: $cfg isn't valid JSON, so rex-stage ignores it. Fix it, then run install again." >&2
 else
   jq -n --arg b "$rex_bin" '{rex_bin: $b}' > "$cfg"
 fi
 
 line='require("rexstage").setup{}'
 mkdir -p "$config"
-if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexweb[\"']" "$config_file" && ! grep -Eqs "require[[:space:]]*\(?[\"']rexstage[\"']" "$config_file"; then
+if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexweb[\"']" "$config_file" && ! grep -Eqs "require[[:space:]]*\(?[\"']rex-stage[\"']" "$config_file"; then
   cp "$config_file" "$config_file.before-rexstage"
   sed -i '' -E "s/require([[:space:]]*\(?[[:space:]]*[\"'])rexweb([\"'])/require\1rexstage\2/g" "$config_file"
   if rex config check "$config_file" >/dev/null 2>&1 || ! rex config check --help >/dev/null 2>&1; then
@@ -157,7 +158,7 @@ if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexweb[\"']" "
     rm -rf "$config/rexweb"
   else
     cp "$config_file.before-rexstage" "$config_file"
-    fail "migrating $config_file failed validation, so rexstage put it back. Update require(\"rexstage\").setup{} manually, then run: rex config reload"
+    fail "migrating $config_file failed validation, so rex-stage put it back. Update require(\"rexstage\").setup{} manually, then run: rex config reload"
   fi
 elif ! grep -Eqs "require[[:space:]]*\(?[\"']rexstage[\"']" "$config_file" 2>/dev/null; then
   had_cfg=0
@@ -174,7 +175,7 @@ elif ! grep -Eqs "require[[:space:]]*\(?[\"']rexstage[\"']" "$config_file" 2>/de
     else
       rm -f "$config_file"
     fi
-    fail "adding $line made $config_file invalid, so rexstage put it back. Add the line yourself, then run: rex config reload"
+    fail "adding $line made $config_file invalid, so rex-stage put it back. Add the line yourself, then run: rex config reload"
   fi
 fi
 rex config reload >/dev/null 2>&1 || echo "warning: rex config reload failed. Check $config_file with: rex config check" >&2
@@ -185,21 +186,21 @@ open -g "$appdir/RexStage.app" 2>/dev/null || { sleep 0.6; open -g "$appdir/RexS
 
 echo
 case ":$PATH:" in
-  *":$bindir:"*) "$bindir/rexstage" doctor || true ;;
+  *":$bindir:"*) "$bindir/rex-stage" doctor || true ;;
   *)
-    "$bindir/rexstage" doctor || true
+    "$bindir/rex-stage" doctor || true
     echo
     echo "$bindir isn't on your PATH. Add it with:"
     echo "  echo 'export PATH=\"$bindir:\$PATH\"' >> ~/.zprofile && export PATH=\"$bindir:\$PATH\""
-    echo "Until then, run $bindir/rexstage"
+    echo "Until then, run $bindir/rex-stage"
     ;;
 esac
 
-if "$bindir/rexstage" html-links status 2>/dev/null | grep -q '^Off'; then
+if "$bindir/rex-stage" html-links status 2>/dev/null | grep -q '^Off'; then
   echo
   echo "Note: local .html files are not yet routed to RexStage.app."
-  echo "      Run \"rexstage html-links on\" (or set RexStage.app in Finder Get Info) if you want Cmd+click on .html in Rex to open in RexStage."
+  echo "      Run \"rex-stage html-links on\" (or set RexStage.app in Finder Get Info) if you want Cmd+click on .html in Rex to open in RexStage."
 fi
 
 echo
-echo "rexstage is installed. Press Shift-Cmd-B in Rex, or run: rexstage open example.com"
+echo "rex-stage is installed. Press Shift-Cmd-B in Rex, or run: rex-stage open example.com"

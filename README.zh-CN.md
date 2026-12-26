@@ -20,8 +20,8 @@
 
 - **Agent 产出的所有格式，一处直看** — 本地开发服务、HTML 报告、离线 Markdown（含 Mermaid 流程图与 KaTeX 公式）、图片、音视频与 PDF 全支持，文件改动自动热更，不用装三四个碎片预览插件。
 - **改图即时 Diff & 视频逐帧审片** — Agent 重新生成界面图或效果图时，直接拖滑杆（`D`）或按住 `B` 对比改前改后；录屏支持 `,`/`.` 逐帧步进和一键 `S` 截帧存 PNG。
-- **看到哪里，一键回传给 Agent** — 按 `Shift+Cmd+C`（或 `rexstage context --screenshot`），把当前路径、Markdown 所在章节、选中文本、视频时间码和截图一次性贴回给左侧 Agent，闭环极快。
-- **离开电脑，手机也能看 Mac 上的预览** — 复用 Rex 内置 Tailscale 隧道（`rexstage remote` 或在远程端按回车），iPhone / iPad / 远程 Mac 零配置浏览 Mac 上打开的全部报告与媒体，不暴露控制面权限。
+- **看到哪里，一键回传给 Agent** — 按 `Shift+Cmd+C`（或 `rex-stage context --screenshot`），把当前路径、Markdown 所在章节、选中文本、视频时间码和截图一次性贴回给左侧 Agent，闭环极快。
+- **离开电脑，手机也能看 Mac 上的预览** — 复用 Rex 内置 Tailscale 隧道（`rex-stage remote` 或在远程端按回车），iPhone / iPad / 远程 Mac 零配置浏览 Mac 上打开的全部报告与媒体，不暴露控制面权限。
 - **不改默认浏览器，不打扰日常操作** — 本地文件和 `localhost` 直开右侧工作区，公网链接继续走你习惯的浏览器；随时按 `Cmd+O` 交回外部软件。
 
 ## 一键安装
@@ -32,17 +32,17 @@
 curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh | sh
 ```
 
-*（优先直接下载 GitHub Release 预编译包，无需装 Xcode 工具链；若无预编译包则自动源码编译。后续直接运行 `rexstage update` 即可升级，或 `rexstage update --check` 检查更新。）*
+*（优先直接下载 GitHub Release 预编译包，无需装 Xcode 工具链；若无预编译包则自动源码编译。后续直接运行 `rex-stage update` 即可升级，或 `rex-stage update --check` 检查更新。）*
 
 ## 常用命令
 
 ```sh
-rexstage open localhost:3000                 # 在终端旁预览本地开发服务
-rexstage open ./README.md                    # 离线 Markdown + Mermaid + KaTeX
-rexstage diff ./before.png ./after.png       # 图片改前/改后滑杆 Diff
-rexstage open ./demo.mp4                     # 审片播放器（逐帧步进 + 截帧 PNG）
-rexstage remote                              # 在 iPhone / 远程 Mac 打开远程预览
-rexstage context --screenshot                # 一键把当前画面上下文回传给 Agent
+rex-stage open localhost:3000                 # 在终端旁预览本地开发服务
+rex-stage open ./README.md                    # 离线 Markdown + Mermaid + KaTeX
+rex-stage diff ./before.png ./after.png       # 图片改前/改后滑杆 Diff
+rex-stage open ./demo.mp4                     # 审片播放器（逐帧步进 + 截帧 PNG）
+rex-stage remote                              # 在 iPhone / 远程 Mac 打开远程预览
+rex-stage context --screenshot                # 一键把当前画面上下文回传给 Agent
 ```
 
 ## 高频快捷键
@@ -55,7 +55,7 @@ rexstage context --screenshot                # 一键把当前画面上下文回
 | `D` / `B` · `S` / `,` `.` · `T` | 图片对比 · 视频截帧/逐帧 · Markdown 大纲（视图内按 `?` 看全部） |
 | `Enter`（远程 Rex 分屏内） | 在手机 / 远程 Mac 上打开 Remote Stage Hub |
 
-完整 CLI 与 Agent 自动化文档见 [AGENTS.md](AGENTS.md)（或运行 `rexstage skill`）。
+完整 CLI 与 Agent 自动化文档见 [AGENTS.md](AGENTS.md)（或运行 `rex-stage skill`）。
 
 ## Rex 插件三件套
 

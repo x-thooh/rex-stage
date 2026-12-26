@@ -601,7 +601,7 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     guard let p = resolve(input["id"]) else {
-      return fail(panels.isEmpty ? "no stage panes; open one with `rexstage open URL`" : "no single pane matches \(input["id"] ?? "")")
+      return fail(panels.isEmpty ? "no stage panes; open one with `rex-stage open URL`" : "no single pane matches \(input["id"] ?? "")")
     }
     if route != "/info" { p.lastActive = Date() }
 
