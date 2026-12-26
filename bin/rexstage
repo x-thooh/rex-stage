@@ -705,7 +705,7 @@ case "$cmd" in
         *) die "unknown flag for update: $1. Run \"rexstage update --help\"." ;;
       esac
     done
-    repo="${REXSTAGE_REPO:-wuyuxiangX/rexstage}"
+    repo="${REXSTAGE_REPO:-x-thooh/rex-stage}"
     cur="$(current_version)"
     latest="$(latest_remote_version "$repo" || true)"
     if [ "$check_only" = 1 ]; then

@@ -12,7 +12,7 @@ Requirements: macOS 14 or later, Rex with a working `rex` command, and `jq`
 (plus Xcode command line tools only if building from source).
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wuyuxiangX/rexstage/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh | sh
 ```
 
 The script asks no questions, downloads a prebuilt macOS release (or builds

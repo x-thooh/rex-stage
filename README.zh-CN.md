@@ -29,7 +29,7 @@
 需要 macOS 14+、[Rex](https://www.superlogical.com/rex/docs/installation) 以及 `jq`（`brew install jq`）。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wuyuxiangX/rexstage/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh | sh
 ```
 
 *（优先直接下载 GitHub Release 预编译包，无需装 Xcode 工具链；若无预编译包则自动源码编译。后续直接运行 `rexstage update` 即可升级，或 `rexstage update --check` 检查更新。）*

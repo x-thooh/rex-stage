@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo="${REXSTAGE_REPO:-wuyuxiangX/rexstage}"
+repo="${REXSTAGE_REPO:-x-thooh/rex-stage}"
 src_dir="${REXSTAGE_SRC:-$HOME/.local/share/rexstage}"
 config_file="${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}"
 config="$(dirname "$config_file")"

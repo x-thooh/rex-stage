@@ -29,7 +29,7 @@ Coding agents produce web apps, HTML reports, Markdown specs, diagrams, screensh
 Requires macOS 14+, [Rex](https://www.superlogical.com/rex/docs/installation), and `jq` (`brew install jq`).
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wuyuxiangX/rexstage/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh | sh
 ```
 
 *(Downloads the prebuilt app from GitHub Releases when available, or builds from source automatically. Update anytime with `rexstage update` (or `rexstage update --check`); uninstall with `~/.local/share/rexstage/uninstall.sh`.)*
