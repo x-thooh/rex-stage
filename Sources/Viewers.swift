@@ -394,7 +394,7 @@ enum Viewers {
         }
         #help-pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
       </style>
-      <style id="rexstage-custom">\(customCSS)</style>
+      <style id="rex-stage-custom">\(customCSS)</style>
     </head>
     <body>
       <div id="stage">
@@ -720,7 +720,7 @@ enum Viewers {
           const h = showPrev ? (beforeNatH || natH) : natH;
           if (!w || !h) return;
           Sound.tap();
-          const bridge = window.webkit?.messageHandlers?.rexstage;
+          const bridge = window.webkit?.messageHandlers?.rex-stage;
           const ext = (current.name.split('.').pop() || '').toLowerCase();
           const needsCanvas = showPrev || (rotation % 360 !== 0) || ext === 'svg' || Boolean(CFG.beforeUrl);
 
@@ -904,7 +904,7 @@ enum Viewers {
           fitMode = true;
           Sound.tap();
           loadImage(current.url, { preserveView: false, keepPrevious: false });
-          window.webkit?.messageHandlers?.rexstage?.postMessage({ type: 'selectFile', path: current.path });
+          window.webkit?.messageHandlers?.rex-stage?.postMessage({ type: 'selectFile', path: current.path });
         }
 
         function stepSibling(delta) {
@@ -925,7 +925,7 @@ enum Viewers {
           } catch {}
         }
 
-        window.__rexstageLiveReload = function(ts, size) {
+        window.__rex-stageLiveReload = function(ts, size) {
           if (typeof size === 'number' && size >= 0) current.size = size;
           loadImage(current.url, { preserveView: true, keepPrevious: !CFG.beforeUrl }).then((ok) => {
             if (ok) showToast(prevBlobUrl ? 'Updated · press D to Diff' : 'Live Updated');
@@ -933,8 +933,8 @@ enum Viewers {
           loadSiblings();
         };
 
-        window.__rexstageToast = showToast;
-        window.__rexstageContext = function() {
+        window.__rex-stageToast = showToast;
+        window.__rex-stageContext = function() {
           return {
             dims: (natW && natH) ? `${natW} × ${natH}` : '',
             zoom: Math.round(scale * 100) + '%',
@@ -1353,7 +1353,7 @@ enum Viewers {
         #help-pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
         #toast { color: #fff; }
       </style>
-      <style id="rexstage-custom">\(customCSS)</style>
+      <style id="rex-stage-custom">\(customCSS)</style>
     </head>
     <body class="paused">
       <div id="viewport">
@@ -1664,7 +1664,7 @@ enum Viewers {
             Sound.shutter();
             shutterFlash.classList.add('fire');
             requestAnimationFrame(() => requestAnimationFrame(() => shutterFlash.classList.remove('fire')));
-            const bridge = window.webkit?.messageHandlers?.rexstage;
+            const bridge = window.webkit?.messageHandlers?.rex-stage;
             if (bridge) {
               bridge.postMessage({
                 type: 'saveFrame',
@@ -1686,9 +1686,9 @@ enum Viewers {
           }
         }
 
-        window.__rexstageCaptureFrame = captureFrame;
-        window.__rexstageToast = showToast;
-        window.__rexstageContext = function() {
+        window.__rex-stageCaptureFrame = captureFrame;
+        window.__rex-stageToast = showToast;
+        window.__rex-stageContext = function() {
           return {
             timecode: fmtTime(media.currentTime || 0),
             duration: fmtTime(media.duration || 0),
@@ -1890,7 +1890,7 @@ enum Viewers {
 
         window.addEventListener('pointermove', wakeChrome);
 
-        window.__rexstageLiveReload = function(ts, size) {
+        window.__rex-stageLiveReload = function(ts, size) {
           const cur = isFinite(media.currentTime) ? media.currentTime : 0;
           const wasPlaying = !media.paused || pendingReloadPlay;
           pendingReloadPlay = wasPlaying;

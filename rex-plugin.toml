@@ -1,4 +1,4 @@
-id = "wuyuxiangX.rexstage"
+id = "x-thooh.rex-stage"
 name = "RexStage"
 version = "0.10.12"
 description = "Native zero-flicker multi-tab visual stage pane for Rex (Web, HTML, Offline Markdown/Mermaid/KaTeX, Image Diff, Video 206, Audio, PDF)."

@@ -2,7 +2,7 @@ import Foundation
 import Network
 
 final class Server {
-  static let ioQueue = DispatchQueue(label: "rexstage.http.io", qos: .userInitiated, attributes: .concurrent)
+  static let ioQueue = DispatchQueue(label: "rex-stage.http.io", qos: .userInitiated, attributes: .concurrent)
   private static let maxHeaderBytes = 16 * 1024
   private static let maxBodyBytes = 4 * 1024 * 1024
   private static let headerDelim = Data("\r\n\r\n".utf8)
@@ -12,18 +12,18 @@ final class Server {
 
   static func refuseControl(method: String, path: String, headers: [String: String], port: Int) -> (Int, String)? {
     if headers["origin"] != nil || headers["sec-fetch-site"] != nil || headers["sec-fetch-mode"] != nil {
-      return (403, "rexstage doesn't accept control requests from web pages")
+      return (403, "rex-stage doesn't accept control requests from web pages")
     }
     let host = headers["host"] ?? ""
     guard host == "127.0.0.1:\(port)" || host == "localhost:\(port)" else {
-      return (403, "rexstage only accepts requests to 127.0.0.1:\(port)")
+      return (403, "rex-stage only accepts requests to 127.0.0.1:\(port)")
     }
     guard method == "POST" else { return (405, "use POST") }
     let route = path.split(separator: "?").first.map(String.init) ?? path
     if route == "/health" { return nil }
-    let given = headers["x-rexstage-token"] ?? headers["x-rexweb-token"]
+    let given = headers["x-rex-stage-token"] ?? headers["x-rexstage-token"] ?? headers["x-rexweb-token"]
     guard Auth.matches(given) else {
-      return (401, "missing or wrong token; send the contents of ~/.rexstage/token in an x-rexstage-token header")
+      return (401, "missing or wrong token; send the contents of ~/.rex-stage/token in an x-rex-stage-token header")
     }
     return nil
   }

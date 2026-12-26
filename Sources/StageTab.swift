@@ -42,14 +42,14 @@ final class StageTab: NSObject {
     self.web = WKWebView(frame: .zero, configuration: conf)
     super.init()
 
-    web.configuration.userContentController.add(ScriptMessageProxy(tab: self), name: "rexstage")
+    web.configuration.userContentController.add(ScriptMessageProxy(tab: self), name: "rex-stage")
     // Notify RexStage whenever any <video> or <audio> begins playing so all other tabs/panes pause automatically.
     let mediaGuard = WKUserScript(
       source: """
       document.addEventListener('play', function(e) {
         const tag = e && e.target && e.target.tagName;
         if (tag === 'VIDEO' || tag === 'AUDIO') {
-          try { window.webkit?.messageHandlers?.rexstage?.postMessage({ type: 'mediaPlaying' }); } catch (_) {}
+          try { window.webkit?.messageHandlers?.rex-stage?.postMessage({ type: 'mediaPlaying' }); } catch (_) {}
         }
       }, true);
       """,
@@ -165,7 +165,7 @@ final class StageTab: NSObject {
 
   func showToast(_ message: String) {
     web.evaluateJavaScript(
-      "window.__rexstageToast && window.__rexstageToast(\(ViewerHTML.jsJSON(message)));",
+      "window.__rex-stageToast && window.__rex-stageToast(\(ViewerHTML.jsJSON(message)));",
       completionHandler: nil
     )
   }
@@ -202,7 +202,7 @@ final class StageTab: NSObject {
 
     switch target.kind {
     case .markdown, .image, .video, .audio:
-      web.evaluateJavaScript("window.__rexstageLiveReload && window.__rexstageLiveReload(\(ts), \(size));", completionHandler: nil)
+      web.evaluateJavaScript("window.__rex-stageLiveReload && window.__rex-stageLiveReload(\(ts), \(size));", completionHandler: nil)
     case .pdf:
       web.reload()
     case .localHTML:
@@ -503,7 +503,7 @@ final class StageTab: NSObject {
           if (cls) selector += '.' + cls;
         }
       }
-      const extra = (typeof window.__rexstageContext === 'function') ? (window.__rexstageContext() || {}) : {};
+      const extra = (typeof window.__rex-stageContext === 'function') ? (window.__rex-stageContext() || {}) : {};
       return { selection: sel, selector, extra };
     })()
     """
@@ -633,7 +633,7 @@ final class StageTab: NSObject {
     kvoTokens.removeAll()
     pauseMedia()
     web.stopLoading()
-    web.configuration.userContentController.removeScriptMessageHandler(forName: "rexstage")
+    web.configuration.userContentController.removeScriptMessageHandler(forName: "rex-stage")
     web.navigationDelegate = nil
     web.uiDelegate = nil
     web.removeFromSuperview()

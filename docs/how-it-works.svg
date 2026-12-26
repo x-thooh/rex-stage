@@ -44,7 +44,7 @@
   <text x="64" y="272" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="11">Cmd+Click · Shift+Cmd+O · Shelf · Yazi</text>
 
   <rect x="52" y="300" width="200" height="106" rx="9" fill="#1a2130" stroke="#2f3b52" stroke-dasharray="4 3"/>
-  <text x="64" y="322" fill="#93c5fd" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">rexstage-pane (holder)</text>
+  <text x="64" y="322" fill="#93c5fd" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">rex-stage-pane (holder)</text>
   <text x="64" y="344" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="11">• Reserves tiled Rex slot</text>
   <text x="64" y="362" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="11">• Restores all tabs on restart</text>
   <text x="64" y="380" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="11">• Auto-yields to floating layers</text>
@@ -57,7 +57,7 @@
 
   <rect x="334" y="160" width="260" height="72" rx="9" fill="#1d2434" stroke="#3b4963"/>
   <text x="346" y="180" fill="#60a5fa" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">CONTROL PLANE (POST 127.0.0.1:18802)</text>
-  <text x="346" y="199" fill="#cbd5e1" font-family="-apple-system,sans-serif" font-size="11">Auth: x-rexstage-token · Rejects Web Origins</text>
+  <text x="346" y="199" fill="#cbd5e1" font-family="-apple-system,sans-serif" font-size="11">Auth: x-rex-stage-token · Rejects Web Origins</text>
   <text x="346" y="218" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10.5">/smart-open /tabs /compare /context /eval</text>
 
   <rect x="334" y="244" width="260" height="82" rx="9" fill="#152626" stroke="#22554c"/>

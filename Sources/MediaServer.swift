@@ -5,11 +5,11 @@ import Security
 import UniformTypeIdentifiers
 
 /// Local authenticated read-only media & viewer server on 127.0.0.1.
-/// Uses a read-only `Auth.mediaToken` persisted in `~/.rexstage/media-token` (strictly isolated from `~/.rexstage/token`),
+/// Uses a read-only `Auth.mediaToken` persisted in `~/.rex-stage/media-token` (strictly isolated from `~/.rex-stage/token`),
 /// opaque allowlisted mount IDs, strict symlink canonicalization, and background-queue chunked HTTP 206 streaming.
 final class MediaServer {
   static let shared = MediaServer()
-  static let queue = DispatchQueue(label: "rexstage.media", qos: .userInitiated, attributes: .concurrent)
+  static let queue = DispatchQueue(label: "rex-stage.media", qos: .userInitiated, attributes: .concurrent)
 
   private enum Mount {
     case singleFile(URL)
@@ -58,7 +58,7 @@ final class MediaServer {
     return stat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFREG
   }
 
-  /// Blocks broad/sensitive roots from ever being `.directory`-mounted (prevents exposing `~/.rexstage/token` or `~/.ssh`).
+  /// Blocks broad/sensitive roots from ever being `.directory`-mounted (prevents exposing `~/.rex-stage/token` or `~/.ssh`).
   private static func isUnsafeDirectoryMount(_ dirURL: URL) -> Bool {
     let p = dirURL.resolvingSymlinksInPath().standardizedFileURL.path
     let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath().standardizedFileURL.path

@@ -12,7 +12,7 @@ final class FileWatcher {
     let mtimeNsec: Int
   }
 
-  private static let queue = DispatchQueue(label: "rexstage.filewatcher", qos: .utility)
+  private static let queue = DispatchQueue(label: "rex-stage.filewatcher", qos: .utility)
 
   let url: URL
   private let onChange: () -> Void

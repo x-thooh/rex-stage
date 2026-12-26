@@ -98,7 +98,7 @@ struct StageTarget: Equatable {
 
   var persistableString: String {
     if let before = compareBeforeURL, let after = sourceURL {
-      return "rexstage-compare://\(MediaServer.encodeSegment(before.standardizedFileURL.path))|\(MediaServer.encodeSegment(after.standardizedFileURL.path))"
+      return "rex-stage-compare://\(MediaServer.encodeSegment(before.standardizedFileURL.path))|\(MediaServer.encodeSegment(after.standardizedFileURL.path))"
     }
     guard let u = sourceURL else { return raw }
     return u.isFileURL ? u.standardizedFileURL.absoluteString : u.absoluteString
@@ -183,8 +183,8 @@ struct StageTarget: Equatable {
 
   static func parse(_ raw: String) -> StageTarget? {
     let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    if s.hasPrefix("rexstage-compare://") {
-      let body = String(s.dropFirst("rexstage-compare://".count))
+    if s.hasPrefix("rex-stage-compare://") {
+      let body = String(s.dropFirst("rex-stage-compare://".count))
       let parts = body.split(separator: "|", maxSplits: 1).map(String.init)
       if parts.count == 2,
          let bp = parts[0].removingPercentEncoding,

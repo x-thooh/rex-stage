@@ -16,8 +16,9 @@ struct Config {
   var rexBin = ""
   var configError: String?
 
-  static let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".rexstage")
-  static let legacyDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".rexweb")
+  static let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".rex-stage")
+  static let legacyDirs = [".rexstage", ".rexweb"].map { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent($0) }
+  static let legacyDir = legacyDirs[0]
 
   static func customCSS() -> String {
     let url = dir.appendingPathComponent("custom.css")
@@ -55,11 +56,11 @@ struct Config {
       if c.rexBin.isEmpty { c.rexBin = findRex() }
     }
     let primary = dir.appendingPathComponent("config.json")
-    let legacy = legacyDir.appendingPathComponent("config.json")
-    let url = FileManager.default.fileExists(atPath: primary.path) ? primary : legacy
+    let legacy = legacyDirs.map { $0.appendingPathComponent("config.json") }.first { FileManager.default.fileExists(atPath: $0.path) }
+    let url = FileManager.default.fileExists(atPath: primary.path) ? primary : (legacy ?? primary)
     guard let data = try? Data(contentsOf: url) else { return c }
     guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-      c.configError = "~/.rexstage/config.json isn't a valid JSON object"
+      c.configError = "~/.rex-stage/config.json isn't a valid JSON object"
       return c
     }
     func n(_ k: String) -> Double? {
@@ -118,7 +119,8 @@ var config: Config {
 
 enum Auth {
   static let file = Config.dir.appendingPathComponent("token")
-  static let legacyFile = Config.legacyDir.appendingPathComponent("token")
+  static let legacyFiles = Config.legacyDirs.map { $0.appendingPathComponent("token") }
+  static let legacyFile = legacyFiles[0]
 
   private static func randomHex(_ byteCount: Int = 32) -> String {
     var bytes = [UInt8](repeating: 0, count: byteCount)
@@ -133,7 +135,7 @@ enum Auth {
     s.count >= minLength && s.allSatisfy(\.isHexDigit)
   }
 
-  /// Control-plane bearer token stored in ~/.rexstage/token (never exposed to WebView URLs/DOM).
+  /// Control-plane bearer token stored in ~/.rex-stage/token (never exposed to WebView URLs/DOM).
   static let token: String = {
     let fm = FileManager.default
     try? fm.createDirectory(at: Config.dir, withIntermediateDirectories: true)
@@ -142,11 +144,13 @@ enum Auth {
       try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
       return t
     }
-    // Seamless first-run migration from ~/.rexweb/token so already-open panes keep authenticating.
-    if let legacy = try? String(contentsOf: legacyFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
-       legacy.count >= 32 {
-      fm.createFile(atPath: file.path, contents: Data(legacy.utf8), attributes: [.posixPermissions: 0o600])
-      return legacy
+    // Seamless first-run migration from ~/.rexstage/token or ~/.rexweb/token so already-open panes keep authenticating.
+    for legacyURL in legacyFiles {
+      if let legacy = try? String(contentsOf: legacyURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
+         legacy.count >= 32 {
+        fm.createFile(atPath: file.path, contents: Data(legacy.utf8), attributes: [.posixPermissions: 0o600])
+        return legacy
+      }
     }
     let t = randomHex(32)
     fm.createFile(atPath: file.path, contents: Data(t.utf8), attributes: [.posixPermissions: 0o600])
@@ -156,7 +160,7 @@ enum Auth {
   private static var mediaFile: URL { Config.dir.appendingPathComponent("media-token") }
 
   /// Read-only token reserved for local media/viewer mounts and Remote Stage Hub.
-  /// Persisted in ~/.rexstage/media-token (0600) — completely separate from ~/.rexstage/token —
+  /// Persisted in ~/.rex-stage/media-token (0600) — completely separate from ~/.rex-stage/token —
   /// so already-open mobile/remote Remote Hub tabs survive RexStage.app restarts cleanly.
   static let mediaToken: String = {
     let fm = FileManager.default

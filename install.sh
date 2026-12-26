@@ -1,14 +1,14 @@
 #!/bin/sh
 set -eu
 
-repo="${REXSTAGE_REPO:-x-thooh/rex-stage}"
-src_dir="${REXSTAGE_SRC:-$HOME/.local/share/rexstage}"
+repo="${REX_STAGE_REPO:-x-thooh/rex-stage}"
+src_dir="${REX_STAGE_SRC:-$HOME/.local/share/rex-stage}"
 config_file="${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}"
 config="$(dirname "$config_file")"
 appdir="${APPDIR:-$HOME/Applications}"
 bindir="${PREFIX:-$HOME/.local}/bin"
 
-fail() { echo "rexstage: $*" >&2; exit 1; }
+fail() { echo "rex-stage: $*" >&2; exit 1; }
 
 render_lua_init() {
   awk -v appdir="$appdir" '{
@@ -21,27 +21,33 @@ render_lua_init() {
   }' "$1" > "$2"
 }
 
-[ "$(uname -s)" = Darwin ] || fail "rexstage runs on macOS only."
+[ "$(uname -s)" = Darwin ] || fail "rex-stage runs on macOS only."
 major="$(sw_vers -productVersion | cut -d. -f1)"
-[ "$major" -ge 14 ] || fail "rexstage needs macOS 14 or later. This Mac has $(sw_vers -productVersion)."
-command -v jq >/dev/null 2>&1 || fail "rexstage needs jq. Run: brew install jq"
-command -v rex >/dev/null 2>&1 || fail "rexstage needs Rex and its rex command: https://www.superlogical.com/rex/docs/installation"
+[ "$major" -ge 14 ] || fail "rex-stage needs macOS 14 or later. This Mac has $(sw_vers -productVersion)."
+command -v jq >/dev/null 2>&1 || fail "rex-stage needs jq. Run: brew install jq"
+command -v rex >/dev/null 2>&1 || fail "rex-stage needs Rex and its rex command: https://www.superlogical.com/rex/docs/installation"
 rex_bin="$(command -v rex)"
 rex version >/dev/null 2>&1 || fail "$rex_bin doesn't run. Check your Rex install."
 
-# Seamless migration from legacy ~/.rexweb -> ~/.rexstage (preserves token so open panes reconnect cleanly).
-mkdir -p "$HOME/.rexstage"
-if [ -d "$HOME/.rexweb" ]; then
-  for f in token config.json fallback-html fallback-browser; do
-    if [ -f "$HOME/.rexweb/$f" ] && [ ! -f "$HOME/.rexstage/$f" ]; then
-      if [ "$f" = "token" ]; then
-        (umask 077 && cp "$HOME/.rexweb/$f" "$HOME/.rexstage/$f")
+# Seamless migration from legacy ~/.rexweb and ~/.rexstage -> ~/.rex-stage (preserves token so open panes reconnect cleanly).
+mkdir -p "$HOME/.rex-stage"
+for legacy_cfg in "$HOME/.rexweb" "$HOME/.rexstage"; do
+  [ -d "$legacy_cfg" ] || continue
+  for f in token config.json media-token custom.css fallback-html fallback-browser; do
+    if [ -f "$legacy_cfg/$f" ] && [ ! -f "$HOME/.rex-stage/$f" ]; then
+      if [ "$f" = "token" ] || [ "$f" = "media-token" ]; then
+        (umask 077 && cp "$legacy_cfg/$f" "$HOME/.rex-stage/$f")
       else
-        cp "$HOME/.rexweb/$f" "$HOME/.rexstage/$f"
+        cp "$legacy_cfg/$f" "$HOME/.rex-stage/$f"
       fi
     fi
   done
-  [ -f "$HOME/.rexstage/token" ] && chmod 600 "$HOME/.rexstage/token"
+  [ -f "$HOME/.rex-stage/token" ] && chmod 600 "$HOME/.rex-stage/token"
+done
+# Legacy Lua module directory (require("rexstage")).
+if [ -d "$config/rexstage" ] && [ ! -d "$config/rex-stage" ]; then
+  mkdir -p "$config/rex-stage"
+  cp -R "$config/rexstage/." "$config/rex-stage/" 2>/dev/null || true
 fi
 
 # Detect local source checkout vs. one-line remote pipe (`curl -fsSL ... | sh`).
@@ -59,12 +65,12 @@ install_prebuilt() {
   trap 'rm -rf "$tmp_dir"; exit 130' INT
   trap 'rm -rf "$tmp_dir"; exit 143' TERM
 
-  if ! curl -fsSL "$url" -o "$tmp_dir/rexstage.tar.gz" 2>/dev/null; then
+  if ! curl -fsSL "$url" -o "$tmp_dir/rex-stage.tar.gz" 2>/dev/null; then
     rm -rf "$tmp_dir"
     trap - EXIT INT TERM
     return 1
   fi
-  tar -xzf "$tmp_dir/rexstage.tar.gz" -C "$tmp_dir" || { rm -rf "$tmp_dir"; trap - EXIT INT TERM; return 1; }
+  tar -xzf "$tmp_dir/rex-stage.tar.gz" -C "$tmp_dir" || { rm -rf "$tmp_dir"; trap - EXIT INT TERM; return 1; }
   [ -d "$tmp_dir/RexStage.app" ] || { rm -rf "$tmp_dir"; trap - EXIT INT TERM; return 1; }
 
   echo "installing prebuilt RexStage.app ($arch)"
@@ -87,9 +93,9 @@ install_prebuilt() {
 
   ln -sf "$appdir/RexStage.app/Contents/Resources/rex-stage" "$bindir/rex-stage"
   ln -sf "$bindir/rex-stage" "$bindir/rexweb"
-  if [ -L "$bindir/rex-stage" ]; then rm -f "$bindir/rex-stage"; fi
-  mkdir -p "$config/rexstage"
-  render_lua_init "$appdir/RexStage.app/Contents/Resources/init.lua" "$config/rexstage/init.lua"
+  if [ -L "$bindir/rexstage" ]; then rm -f "$bindir/rexstage"; fi
+  mkdir -p "$config/rex-stage"
+  render_lua_init "$appdir/RexStage.app/Contents/Resources/init.lua" "$config/rex-stage/init.lua"
   if [ -f "$appdir/RexStage.app/Contents/Resources/uninstall.sh" ]; then
     mkdir -p "$src_dir"
     cp "$appdir/RexStage.app/Contents/Resources/uninstall.sh" "$src_dir/uninstall.sh"
@@ -102,7 +108,7 @@ install_prebuilt() {
 }
 
 installed_via_prebuilt=0
-if [ -z "$here" ] && [ "${REXSTAGE_FROM_SOURCE:-0}" != "1" ]; then
+if [ -z "$here" ] && [ "${REX_STAGE_FROM_SOURCE:-0}" != "1" ]; then
   if install_prebuilt; then
     installed_via_prebuilt=1
   fi
@@ -118,7 +124,7 @@ if [ "$installed_via_prebuilt" -eq 0 ]; then
         fail "failed to update $src_dir. Check your network connection or remove $src_dir and retry."
     else
       echo "cloning $repo into $src_dir"
-      tmp_clone="$(mktemp -d "${TMPDIR:-/tmp}/rexstage-clone.XXXXXX")"
+      tmp_clone="$(mktemp -d "${TMPDIR:-/tmp}/rex-stage-clone.XXXXXX")"
       if ! git clone --depth 1 "https://github.com/$repo.git" "$tmp_clone/repo" >/dev/null; then
         rm -rf "$tmp_clone"
         fail "failed to clone https://github.com/$repo. Check your network connection."
@@ -131,16 +137,16 @@ if [ "$installed_via_prebuilt" -eq 0 ]; then
     here="$src_dir"
   fi
   xcode-select -p >/dev/null 2>&1 && xcrun --find swiftc >/dev/null 2>&1 ||
-    fail "rexstage needs the Xcode command line tools to build from source. Run: xcode-select --install, then run install again."
+    fail "rex-stage needs the Xcode command line tools to build from source. Run: xcode-select --install, then run install again."
   echo "building RexStage.app"
   make -C "$here" install APPDIR="$appdir" PREFIX="$(dirname "$bindir")" >/dev/null
-  mkdir -p "$config/rexstage"
-  render_lua_init "$here/lua/init.lua" "$config/rexstage/init.lua"
+  mkdir -p "$config/rex-stage"
+  render_lua_init "$here/lua/init.lua" "$config/rex-stage/init.lua"
 fi
 
-cfg="$HOME/.rexstage/config.json"
+cfg="$HOME/.rex-stage/config.json"
 if [ -f "$cfg" ] && jq -e 'type == "object"' "$cfg" >/dev/null 2>&1; then
-  tmp="$(mktemp "$HOME/.rexstage/.config.XXXXXX")"
+  tmp="$(mktemp "$HOME/.rex-stage/.config.XXXXXX")"
   jq --arg b "$rex_bin" '.rex_bin = $b' "$cfg" > "$tmp" && mv "$tmp" "$cfg"
 elif [ -f "$cfg" ]; then
   echo "warning: $cfg isn't valid JSON, so rex-stage ignores it. Fix it, then run install again." >&2
@@ -148,30 +154,30 @@ else
   jq -n --arg b "$rex_bin" '{rex_bin: $b}' > "$cfg"
 fi
 
-line='require("rexstage").setup{}'
+line='require("rex-stage").setup{}'
 mkdir -p "$config"
-if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexweb[\"']" "$config_file" && ! grep -Eqs "require[[:space:]]*\(?[\"']rex-stage[\"']" "$config_file"; then
-  cp "$config_file" "$config_file.before-rexstage"
-  sed -i '' -E "s/require([[:space:]]*\(?[[:space:]]*[\"'])rexweb([\"'])/require\1rexstage\2/g" "$config_file"
+if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rexweb|rexstage)[\"']" "$config_file" && ! grep -Eqs "require[[:space:]]*\(?[\"']rex-stage[\"']" "$config_file"; then
+  cp "$config_file" "$config_file.before-rex-stage"
+  sed -i '' -E "s/require([[:space:]]*\(?[[:space:]]*[\"'])(rexweb|rexstage)([\"'])/require\1rex-stage\3/g" "$config_file"
   if rex config check "$config_file" >/dev/null 2>&1 || ! rex config check --help >/dev/null 2>&1; then
-    echo "migrated require(\"rexweb\") -> require(\"rexstage\") in $config_file"
-    rm -rf "$config/rexweb"
+    echo "migrated require(\"rexstage\") -> require(\"rex-stage\") in $config_file"
+    rm -rf "$config/rexweb" "$config/rexstage"
   else
-    cp "$config_file.before-rexstage" "$config_file"
-    fail "migrating $config_file failed validation, so rex-stage put it back. Update require(\"rexstage\").setup{} manually, then run: rex config reload"
+    cp "$config_file.before-rex-stage" "$config_file"
+    fail "migrating $config_file failed validation, so rex-stage put it back. Update require(\"rex-stage\").setup{} manually, then run: rex config reload"
   fi
-elif ! grep -Eqs "require[[:space:]]*\(?[\"']rexstage[\"']" "$config_file" 2>/dev/null; then
+elif ! grep -Eqs "require[[:space:]]*\(?[\"']rex-stage[\"']" "$config_file" 2>/dev/null; then
   had_cfg=0
   if [ -f "$config_file" ]; then
     had_cfg=1
-    cp "$config_file" "$config_file.before-rexstage"
+    cp "$config_file" "$config_file.before-rex-stage"
   fi
   printf '\n%s\n' "$line" >> "$config_file"
   if rex config check "$config_file" >/dev/null 2>&1 || ! rex config check --help >/dev/null 2>&1; then
     echo "added $line to $config_file"
   else
     if [ "$had_cfg" -eq 1 ]; then
-      cp "$config_file.before-rexstage" "$config_file"
+      cp "$config_file.before-rex-stage" "$config_file"
     else
       rm -f "$config_file"
     fi

@@ -54,15 +54,15 @@ if [ -L "$bindir/rexweb" ]; then
   esac
 fi
 
-rm -rf "$config/rexstage" "$config/rexweb"
-if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rex-stage|rexweb)[\"']" "$config_file"; then
+rm -rf "$config/rex-stage" "$config/rexstage" "$config/rexweb"
+if [ -f "$config_file" ] && grep -Eqs "require[[:space:]]*\(?[\"'](rex-stage|rexstage|rexweb)[\"']" "$config_file"; then
   backup="$(mktemp)"
   cp "$config_file" "$backup"
-  # Remove both single-line and multi-line require("rexstage").setup{ ... } blocks cleanly.
+  # Remove both single-line and multi-line require("rex-stage").setup{ ... } blocks cleanly.
   awk '
     BEGIN { skip = 0; depth = 0 }
     {
-      if (!skip && $0 ~ /require[[:space:]]*\(?["'\''](rex-stage|rexweb)["'\'']/) {
+      if (!skip && $0 ~ /require[[:space:]]*\(?["'\''](rex-stage|rexstage|rexweb)["'\'']/) {
         line = $0
         opens = gsub(/\{/, "{", line)
         closes = gsub(/\}/, "}", line)
@@ -92,16 +92,19 @@ fi
 rex config reload >/dev/null 2>&1 || true
 
 if [ "${1:-}" = "--purge" ]; then
-  rm -rf "$HOME/.rexstage" "$HOME/.rexweb" \
+  rm -rf "$HOME/.rex-stage" "$HOME/.rexstage" "$HOME/.rexweb" \
+    "$HOME/Library/WebKit/dev.xthooh.rex-stage" "$HOME/Library/Caches/dev.xthooh.rex-stage" \
+    "$HOME/Library/HTTPStorages/dev.xthooh.rex-stage" "$HOME/Library/Saved Application State/dev.xthooh.rex-stage.savedState" \
+    "$HOME/Library/Preferences/dev.xthooh.rex-stage.plist" \
     "$HOME/Library/WebKit/dev.wuyuxiang.rexstage" "$HOME/Library/Caches/dev.wuyuxiang.rexstage" \
     "$HOME/Library/HTTPStorages/dev.wuyuxiang.rexstage" "$HOME/Library/Saved Application State/dev.wuyuxiang.rexstage.savedState" \
     "$HOME/Library/Preferences/dev.wuyuxiang.rexstage.plist" \
     "$HOME/Library/WebKit/dev.coey.rexweb" "$HOME/Library/Caches/dev.coey.rexweb" \
     "$HOME/Library/HTTPStorages/dev.coey.rexweb" "$HOME/Library/Saved Application State/dev.coey.rexweb.savedState" \
     "$HOME/Library/Preferences/dev.coey.rexweb.plist"
-  rm -f "$config_file.before-rexstage" "$config_file.before-rexweb"
+  rm -f "$config_file.before-rex-stage" "$config_file.before-rexweb"
   echo "removed rex-stage, its settings, and its cookies and site data"
 else
-  echo "removed rex-stage. Its settings, cookies, and site data are still in ~/.rexstage and ~/Library."
+  echo "removed rex-stage. Its settings, cookies, and site data are still in ~/.rex-stage and ~/Library."
   echo "Run ./uninstall.sh --purge to delete them too."
 fi

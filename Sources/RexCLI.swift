@@ -1,7 +1,7 @@
 import Foundation
 
 enum Rex {
-  static let queue = DispatchQueue(label: "rexstage.rex", attributes: .concurrent)
+  static let queue = DispatchQueue(label: "rex-stage.rex", attributes: .concurrent)
 
   static func makeProcess(_ args: [String]) -> Process {
     let bin = config.rexBin
@@ -45,7 +45,7 @@ enum Rex {
       let bin = config.rexBin
       let v = run(["version"]).map { String(decoding: $0, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
       DispatchQueue.main.async { version = v }
-      if v == nil { log("can't run rex at \(bin); set rex_bin in ~/.rexstage/config.json") }
+      if v == nil { log("can't run rex at \(bin); set rex_bin in ~/.rex-stage/config.json") }
     }
   }
 
@@ -60,7 +60,7 @@ enum Rex {
     return (shown, Grid(columns: c, rows: r, cellWidth: w, cellHeight: h))
   }
 
-  static let labelQueue = DispatchQueue(label: "rexstage.label")
+  static let labelQueue = DispatchQueue(label: "rex-stage.label")
   static var pendingLabels: [String: (String, String)] = [:]
   static let labelLock = NSLock()
 

@@ -8,7 +8,7 @@ final class App: NSObject, NSApplicationDelegate {
   let server = Server()
 
   private static var paneBinaryPath: String {
-    Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/rexstage-pane").path
+    Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/rex-stage-pane").path
   }
 
   private static let panelRoutes: Set<String> = [
@@ -295,7 +295,7 @@ final class App: NSObject, NSApplicationDelegate {
         var args = openInNewRexTab ? ["run", "-s", sid] : ["split", "-s", sid, "--split=right"]
         if !openInNewRexTab, let ab = anchorBlock, !ab.isEmpty { args += ["-b", ab] }
         args += ["--shell=none", "--label", "stage", "--json", "--focus=\(wantFocus ? "true" : "false")",
-                 "--", "env", "REXSTAGE_FOCUS=\(wantFocus ? "true" : "false")", pane, url]
+                 "--", "env", "REX_STAGE_FOCUS=\(wantFocus ? "true" : "false")", pane, url]
         let outData = Rex.run(args)
         let ok = (outData != nil)
         let createdBlockID: String? = outData
@@ -361,7 +361,7 @@ final class App: NSObject, NSApplicationDelegate {
 
   func openPane(beside id: String, session: String, url: String) {
     Rex.async(["split", "-s", session, "-b", id, "--split=right", "--shell=none", "--label", "stage",
-               "--", "env", "REXSTAGE_FOCUS=true", Self.paneBinaryPath, url])
+               "--", "env", "REX_STAGE_FOCUS=true", Self.paneBinaryPath, url])
   }
 
   func resolve(_ raw: Any?) -> Panel? {
@@ -760,7 +760,7 @@ final class App: NSObject, NSApplicationDelegate {
       let wantShot = input["screenshot"] as? Bool ?? false
       tab.captureContext(includeScreenshot: wantShot) { ctx in ok(ctx) }
     case "/shot":
-      let path = (input["path"] as? String) ?? NSTemporaryDirectory() + "rexstage-\(p.id.suffix(6))-\(Int(Date().timeIntervalSince1970)).png"
+      let path = (input["path"] as? String) ?? NSTemporaryDirectory() + "rex-stage-\(p.id.suffix(6))-\(Int(Date().timeIntervalSince1970)).png"
       guard path.lowercased().hasSuffix(".png") else { return fail("screenshot path must end in .png") }
       p.web.takeSnapshot(with: nil) { img, err in
         guard let img, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),

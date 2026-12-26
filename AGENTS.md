@@ -85,16 +85,16 @@ These commands open a macOS dialog. Don't run them unattended:
 
 1. Run `rex-stage doctor` and fix what it reports.
 2. Restart RexStage: `pkill -x RexStage`. Panes reconnect within 2 seconds and
-   restore all open tabs from `~/.rexstage/state.json`.
+   restore all open tabs from `~/.rex-stage/state.json`.
 3. Read what the pane itself says: `rex capture -b "$id"`.
 4. Force reinstall or rebuild from source: `rex-stage update --force` (or `rex-stage update --from-source`).
 
 ## How it talks
 
 RexStage listens on `127.0.0.1:18802`.
-- **Control plane**: POST requests with JSON and an `x-rexstage-token` header
-  (legacy `x-rexweb-token` also accepted) holding `~/.rexstage/token` (`0600`),
+- **Control plane**: POST requests with JSON and an `x-rex-stage-token` header
+  (legacy `x-rexweb-token` also accepted) holding `~/.rex-stage/token` (`0600`),
   strictly limited to `127.0.0.1` / `localhost`.
 - **Media / Remote plane**: Read-only GET requests under `/m/<mediaToken>/...`
-  using a separate token stored in `~/.rexstage/media-token` (`0600`) that
+  using a separate token stored in `~/.rex-stage/media-token` (`0600`) that
   never grants control-plane access.

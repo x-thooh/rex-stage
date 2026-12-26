@@ -399,7 +399,7 @@ enum MarkdownViewer {
         }
         #rex-toast.show { opacity: 1; transform: translateY(0); }
       </style>
-      <style id="rexstage-custom">\(customCSS)</style>
+      <style id="rex-stage-custom">\(customCSS)</style>
       <script src="\(safeVendor)/marked.min.js"></script>
       <script src="\(safeVendor)/highlight.min.js"></script>
     </head>
@@ -478,10 +478,10 @@ enum MarkdownViewer {
           paper: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/>',
         };
         let prefs = { fontSize: 15, wide: false, theme: 'auto' };
-        try { Object.assign(prefs, JSON.parse(localStorage.getItem('rexstage.md.prefs') || '{}')); } catch {}
+        try { Object.assign(prefs, JSON.parse(localStorage.getItem('rex-stage.md.prefs') || '{}')); } catch {}
 
         function savePrefs() {
-          try { localStorage.setItem('rexstage.md.prefs', JSON.stringify(prefs)); } catch {}
+          try { localStorage.setItem('rex-stage.md.prefs', JSON.stringify(prefs)); } catch {}
         }
 
         function effectiveTheme() {
@@ -1087,7 +1087,7 @@ enum MarkdownViewer {
             if (myLoad !== loadSeq) return;
             await renderMarkdown(md, preserveScroll);
             if (myLoad === loadSeq && showToast) {
-              window.__rexstageToast('Live Updated');
+              window.__rex-stageToast('Live Updated');
             }
           } catch (err) {
             if (myLoad !== loadSeq) return;
@@ -1099,16 +1099,16 @@ enum MarkdownViewer {
           }
         }
 
-        window.__rexstageLiveReload = function(ts) {
+        window.__rex-stageLiveReload = function(ts) {
           loadFromDisk(ts || Date.now(), true, true);
         };
-        window.__rexstageToast = function(msg) {
+        window.__rex-stageToast = function(msg) {
           toastEl.textContent = msg;
           toastEl.classList.add('show');
           clearTimeout(toastTimer);
           toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
         };
-        window.__rexstageContext = function() {
+        window.__rex-stageContext = function() {
           const anchor = captureScrollAnchor();
           const hEl = anchor.id ? document.getElementById(anchor.id) : null;
           return {
@@ -1291,7 +1291,7 @@ enum MarkdownViewer {
               if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
               return;
             }
-            const bridge = window.webkit?.messageHandlers?.rexstage;
+            const bridge = window.webkit?.messageHandlers?.rex-stage;
             const newTab = Boolean(e.metaKey || e.ctrlKey);
             if (/^https?:\\/\\//i.test(rawHref)) {
               if (bridge) bridge.postMessage({ type: 'openExternalURL', url: rawHref, newTab });
@@ -1326,7 +1326,7 @@ enum MarkdownViewer {
                     dest = dest.replace(/^(\\/m\\/[^/]+)\\/file\\//, '$1/view/md/');
                   }
                   if (window.parent && window.parent !== window) {
-                    window.parent.postMessage({ type: 'rexstage:navigate', path: dest }, location.origin);
+                    window.parent.postMessage({ type: 'rex-stage:navigate', path: dest }, location.origin);
                   } else {
                     window.location.href = dest;
                   }
@@ -1386,23 +1386,23 @@ enum MarkdownViewer {
         document.getElementById('rex-font-dec').onclick = () => {
           prefs.fontSize = Math.max(12, prefs.fontSize - 1);
           savePrefs(); applyPrefs(false);
-          window.__rexstageToast(prefs.fontSize + 'px');
+          window.__rex-stageToast(prefs.fontSize + 'px');
         };
         document.getElementById('rex-font-inc').onclick = () => {
           prefs.fontSize = Math.min(22, prefs.fontSize + 1);
           savePrefs(); applyPrefs(false);
-          window.__rexstageToast(prefs.fontSize + 'px');
+          window.__rex-stageToast(prefs.fontSize + 'px');
         };
         document.getElementById('rex-width-btn').onclick = () => {
           prefs.wide = !prefs.wide;
           savePrefs(); applyPrefs(false);
-          window.__rexstageToast(prefs.wide ? 'Wide Layout' : 'Editorial Layout');
+          window.__rex-stageToast(prefs.wide ? 'Wide Layout' : 'Editorial Layout');
         };
         document.getElementById('rex-theme-btn').onclick = () => {
           prefs.theme = THEMES[(THEMES.indexOf(prefs.theme) + 1) % THEMES.length];
           savePrefs(); applyPrefs(true);
           const names = { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark', paper: 'Theme: Paper' };
-          window.__rexstageToast(names[prefs.theme]);
+          window.__rex-stageToast(names[prefs.theme]);
         };
 
         window.addEventListener('keydown', e => {

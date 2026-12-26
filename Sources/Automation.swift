@@ -12,11 +12,11 @@ enum JS {
   const name = el => (el.getAttribute('aria-label') || el.labels?.[0]?.innerText || el.innerText || el.value ||
     el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('alt') || el.getAttribute('name') || '')
     .replace(/\s+/g, ' ').trim().slice(0, 80);
-  document.querySelectorAll('[data-rexstage-ref]').forEach(e => e.removeAttribute('data-rexstage-ref'));
+  document.querySelectorAll('[data-rex-stage-ref]').forEach(e => e.removeAttribute('data-rex-stage-ref'));
   const lines = []; let n = 0;
   for (const el of document.querySelectorAll(sel)) {
     if (n >= max || !vis(el)) continue;
-    const ref = 'e' + (++n); el.setAttribute('data-rexstage-ref', ref);
+    const ref = 'e' + (++n); el.setAttribute('data-rex-stage-ref', ref);
     const tag = el.tagName.toLowerCase();
     const role = el.getAttribute('role') || (tag === 'a' ? 'link' : tag === 'input' ? (el.type || 'text') : tag);
     let extra = '';
@@ -32,7 +32,7 @@ enum JS {
 
   static let resolve = #"""
   const t = args.target;
-  const el = /^@?e\d+$/.test(t) ? document.querySelector(`[data-rexstage-ref="${t.replace('@','')}"]`) : document.querySelector(t);
+  const el = /^@?e\d+$/.test(t) ? document.querySelector(`[data-rex-stage-ref="${t.replace('@','')}"]`) : document.querySelector(t);
   if (!el) return { error: 'no element for ' + t + ' (run snapshot first for e-refs)' };
   el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
   const r = el.getBoundingClientRect();
@@ -41,7 +41,7 @@ enum JS {
 
   static let fill = #"""
   const t = args.target;
-  let el = t ? (/^@?e\d+$/.test(t) ? document.querySelector(`[data-rexstage-ref="${t.replace('@','')}"]`) : document.querySelector(t)) : document.activeElement;
+  let el = t ? (/^@?e\d+$/.test(t) ? document.querySelector(`[data-rex-stage-ref="${t.replace('@','')}"]`) : document.querySelector(t)) : document.activeElement;
   if (!el) return { error: 'no element for ' + t };
   el.focus();
   if (el.isContentEditable) {
@@ -91,7 +91,7 @@ enum ChromeCookies {
     let fm = FileManager.default
     if let profile {
       guard !profile.isEmpty, profile != ".", profile != "..", !profile.contains("/"), !profile.contains("\0") else {
-        throw NSError(domain: "rexstage", code: 1, userInfo: [NSLocalizedDescriptionKey: "invalid Chrome profile name"])
+        throw NSError(domain: "rex-stage", code: 1, userInfo: [NSLocalizedDescriptionKey: "invalid Chrome profile name"])
       }
     }
     let profiles = profile.map { [$0] } ?? ((try? fm.contentsOfDirectory(atPath: root.path)) ?? [])
@@ -103,7 +103,7 @@ enum ChromeCookies {
       }
     }
     guard let newest = found.max(by: { $0.1 < $1.1 }) else {
-      throw NSError(domain: "rexstage", code: 1, userInfo: [NSLocalizedDescriptionKey: "no Chrome cookies database found"])
+      throw NSError(domain: "rex-stage", code: 1, userInfo: [NSLocalizedDescriptionKey: "no Chrome cookies database found"])
     }
     return newest.0
   }
@@ -122,7 +122,7 @@ enum ChromeCookies {
     p.waitUntilExit()
     let secret = String(decoding: raw, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     guard p.terminationStatus == 0, !secret.isEmpty else {
-      throw NSError(domain: "rexstage", code: 2, userInfo: [NSLocalizedDescriptionKey: "couldn't read Chrome Safe Storage from the Keychain"])
+      throw NSError(domain: "rex-stage", code: 2, userInfo: [NSLocalizedDescriptionKey: "couldn't read Chrome Safe Storage from the Keychain"])
     }
     var derived = Data(count: 16)
     let salt = Array("saltysalt".utf8)
@@ -131,7 +131,7 @@ enum ChromeCookies {
                            CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA1), 1003, d.bindMemory(to: UInt8.self).baseAddress, 16)
     }
     guard status == kCCSuccess else {
-      throw NSError(domain: "rexstage", code: 2, userInfo: [NSLocalizedDescriptionKey: "key derivation failed"])
+      throw NSError(domain: "rex-stage", code: 2, userInfo: [NSLocalizedDescriptionKey: "key derivation failed"])
     }
     return derived
   }
@@ -164,7 +164,7 @@ enum ChromeCookies {
   static func read(profile: String?, domains: [String]) throws -> (cookies: [HTTPCookie], skipped: Int) {
     let fm = FileManager.default
     let src = try database(profile: profile)
-    let tmp = fm.temporaryDirectory.appendingPathComponent("rexstage-cookies-\(UUID().uuidString)")
+    let tmp = fm.temporaryDirectory.appendingPathComponent("rex-stage-cookies-\(UUID().uuidString)")
     try fm.copyItem(at: src, to: tmp)
     let companions = ["-wal", "-shm"]
     for ext in companions {
@@ -180,7 +180,7 @@ enum ChromeCookies {
     var db: OpaquePointer?
     defer { if let db { sqlite3_close(db) } }
     guard sqlite3_open_v2(tmp.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
-      throw NSError(domain: "rexstage", code: 3, userInfo: [NSLocalizedDescriptionKey: "couldn't open Chrome's cookies database"])
+      throw NSError(domain: "rex-stage", code: 3, userInfo: [NSLocalizedDescriptionKey: "couldn't open Chrome's cookies database"])
     }
     func query(_ sql: String, _ row: (OpaquePointer) -> Void) {
       var st: OpaquePointer?
@@ -234,15 +234,15 @@ enum Links {
   static let fallbacksMapFile = Config.dir.appendingPathComponent("fallbacks.json")
   static let legacyFallbackFile = Config.legacyDir.appendingPathComponent("fallback-browser")
   static let legacyFallbackHTMLFile = Config.legacyDir.appendingPathComponent("fallback-html")
-  static let selfID = Bundle.main.bundleIdentifier ?? "dev.wuyuxiang.rexstage"
-  static let legacySelfID = "dev.coey.rexweb"
+  static let selfID = Bundle.main.bundleIdentifier ?? "dev.xthooh.rex-stage"
+  static let legacySelfIDs: Set<String> = ["dev.wuyuxiang.rexstage", "dev.coey.rexweb"]
 
   private static let browserCandidates = ["company.thebrowser.dia", "com.google.Chrome", "com.apple.Safari"]
   private static let mediaCandidates = ["com.colliderli.iina", "com.apple.QuickTimePlayerX"]
   private static let mdEditorCandidates = ["dev.zed.Zed", "com.todesktop.230313mzl4w4u92", "com.microsoft.VSCode", "abnerworks.Typora", "com.apple.TextEdit"]
 
   private static func isSelfOrLegacy(_ id: String) -> Bool {
-    id == selfID || id == legacySelfID
+    id == selfID || legacySelfIDs.contains(id)
   }
 
   private static func firstInstalled(_ ids: [String], fallback: String) -> String {

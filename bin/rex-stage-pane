@@ -10,10 +10,10 @@ PATH="$PATH:/usr/bin:/opt/homebrew/bin:/usr/local/bin"
 command -v jq >/dev/null 2>&1 || { printf '  rex-stage needs jq. Install it with: brew install jq\n'; sleep 3600; exit 1; }
 
 url="${1:-}"
-cfg="$HOME/.rexstage/config.json"
+cfg="$HOME/.rex-stage/config.json"
 [ -f "$cfg" ] || [ ! -f "$HOME/.rexweb/config.json" ] || cfg="$HOME/.rexweb/config.json"
-port="${REXSTAGE_PORT:-${REXWEB_PORT:-$(jq -r '.port // 18802' "$cfg" 2>/dev/null || echo 18802)}}"
-id="${REX_BLOCK:?rexstage-pane must run inside a Rex pane}"
+port="${REX_STAGE_PORT:-${REXWEB_PORT:-$(jq -r '.port // 18802' "$cfg" 2>/dev/null || echo 18802)}}"
+id="${REX_BLOCK:?rex-stage-pane must run inside a Rex pane}"
 rex_bin="${REX_BIN_DIR:+$REX_BIN_DIR/rex}"
 [ -n "$rex_bin" ] && [ -x "$rex_bin" ] || rex_bin="$(jq -r '.rex_bin // empty' "$cfg" 2>/dev/null || true)"
 [ -n "$rex_bin" ] && [ -x "$rex_bin" ] || rex_bin="$(command -v rex 2>/dev/null || true)"
@@ -22,19 +22,19 @@ session="${REX_SESSION:-}"
 if [ -z "$session" ] && [ -n "$rex_bin" ] && [ -x "$rex_bin" ]; then
   session="$("$rex_bin" whoami --json 2>/dev/null | jq -r '.session_id // empty' 2>/dev/null || true)"
 fi
-: "${session:?rexstage-pane must run inside a Rex pane}"
-focus="${REXSTAGE_FOCUS:-${REXWEB_FOCUS:-false}}"
+: "${session:?rex-stage-pane must run inside a Rex pane}"
+focus="${REX_STAGE_FOCUS:-${REXWEB_FOCUS:-false}}"
 self_script="${BASH_SOURCE[0]}"
 here="$(cd "$(dirname "$self_script")" && pwd -P)"
 self_sig="$(stat -f '%i:%m' "$self_script" 2>/dev/null || echo 0)"
 
 token() {
-  cat "$HOME/.rexstage/token" 2>/dev/null || cat "$HOME/.rexweb/token" 2>/dev/null || true
+  cat "$HOME/.rex-stage/token" 2>/dev/null || cat "$HOME/.rexweb/token" 2>/dev/null || true
 }
 
 post() {
   curl --noproxy '*' -s -m "${3:-3}" -X POST "http://127.0.0.1:$port$1" -H 'content-type: application/json' \
-    -H "x-rexstage-token: $(token)" -d "$2"
+    -H "x-rex-stage-token: $(token)" -d "$2"
 }
 
 shown=""
@@ -87,7 +87,7 @@ render_info() {
   if [ -n "$screen" ]; then
     show "$screen"
   else
-    show "$(dim_line "rexstage · ${url:-blank}")"
+    show "$(dim_line "rex-stage · ${url:-blank}")"
   fi
 }
 
@@ -135,7 +135,7 @@ open_on_client() {
 }
 
 app_path() {
-  if [ -n "${REXSTAGE_APP:-}" ]; then echo "$REXSTAGE_APP"; return; fi
+  if [ -n "${REX_STAGE_APP:-}" ]; then echo "$REX_STAGE_APP"; return; fi
   case "$here" in */RexStage.app/Contents/Resources) [ -d "${here%/Contents/Resources}" ] && { echo "${here%/Contents/Resources}"; return; } ;; esac
   for a in "$HOME/Applications/RexStage.app" "/Applications/RexStage.app"; do
     [ -d "$a" ] && { echo "$a"; return; }
@@ -146,10 +146,10 @@ ensure_app() {
   post /health '{}' 1 | jq -e '.ok == true' >/dev/null 2>&1 && return 0
   local app; app="$(app_path)"
   [ -n "$app" ] || return 2
-  show "$(dim_line "rexstage · starting RexStage…")"
+  show "$(dim_line "rex-stage · starting RexStage…")"
   open -g "$app"
   for _ in $(seq 1 50); do post /health '{}' 1 | jq -e '.ok == true' >/dev/null 2>&1 && return 0; sleep 0.1; done
-  show "$(dim_line "rexstage · RexStage didn't start. Run: rex-stage doctor")"
+  show "$(dim_line "rex-stage · RexStage didn't start. Run: rex-stage doctor")"
   return 1
 }
 
@@ -160,7 +160,7 @@ register() {
   if jq -e '.id' >/dev/null 2>&1 <<<"$out"; then
     render_info "$out"
   else
-    show "$(dim_line "rexstage · couldn't register: $(jq -r '.error // "no answer"' <<<"$out" 2>/dev/null). Run: rex-stage doctor")"
+    show "$(dim_line "rex-stage · couldn't register: $(jq -r '.error // "no answer"' <<<"$out" 2>/dev/null). Run: rex-stage doctor")"
   fi
 }
 
@@ -168,7 +168,7 @@ connect() {
   ensure_app
   case $? in
     0) register ;;
-    2) show "$(dim_line "rexstage · RexStage.app isn't installed. Close this pane, or run ./install.sh")"; missing=$((missing + 1)) ;;
+    2) show "$(dim_line "rex-stage · RexStage.app isn't installed. Close this pane, or run ./install.sh")"; missing=$((missing + 1)) ;;
   esac
 }
 
@@ -180,16 +180,16 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 
 missing=0
-show "$(dim_line "rexstage · ${url:-blank}")"
+show "$(dim_line "rex-stage · ${url:-blank}")"
 connect
 focus=false
 
 while [ "$missing" -lt 30 ]; do
-  # Self-exec seamlessly when install.sh updates rexstage-pane on disk
+  # Self-exec seamlessly when install.sh updates rex-stage-pane on disk
   cur_sig="$(stat -f '%i:%m' "$self_script" 2>/dev/null || echo "$self_sig")"
   if [ "$cur_sig" != "$self_sig" ] && [ -x "$self_script" ]; then
     trap - EXIT HUP INT TERM
-    exec env REXSTAGE_FOCUS=false "$self_script" "$url" || true
+    exec env REX_STAGE_FOCUS=false "$self_script" "$url" || true
     trap cleanup EXIT HUP INT TERM
     self_sig="$cur_sig"
   fi

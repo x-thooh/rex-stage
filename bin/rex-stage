@@ -3,9 +3,9 @@
 set -eo pipefail
 PATH="$PATH:/usr/bin:/opt/homebrew/bin:/usr/local/bin"
 
-cfg="$HOME/.rexstage/config.json"
+cfg="$HOME/.rex-stage/config.json"
 [ -f "$cfg" ] || [ ! -f "$HOME/.rexweb/config.json" ] || cfg="$HOME/.rexweb/config.json"
-port="${REXSTAGE_PORT:-${REXWEB_PORT:-$(jq -r '.port // 18802' "$cfg" 2>/dev/null || echo 18802)}}"
+port="${REX_STAGE_PORT:-${REXWEB_PORT:-$(jq -r '.port // 18802' "$cfg" 2>/dev/null || echo 18802)}}"
 self="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
 
 # ---------------------------------------------------------------- help text
@@ -368,7 +368,7 @@ Commands:
 Usage:
   rex-stage links on|off|status
 
-Set "links": "tab" in ~/.rexstage/config.json to open them in a new Rex tab
+Set "links": "tab" in ~/.rex-stage/config.json to open them in a new Rex tab
 instead, and "fallback_browser" to a bundle ID, such as "com.apple.Safari".
 EOF
     ;;
@@ -448,7 +448,7 @@ EOF
 Update RexStage to the latest GitHub release.
 
 Downloads the latest prebuilt macOS app (or builds from GitHub source with
---from-source), preserves your ~/.rexstage config and Rex init.lua settings,
+--from-source), preserves your ~/.rex-stage config and Rex init.lua settings,
 and restarts RexStage cleanly.
 
 Examples:
@@ -475,7 +475,7 @@ EOF
 die() { echo "Error: $*" >&2; exit 1; }
 
 token() {
-  cat "$HOME/.rexstage/token" 2>/dev/null || cat "$HOME/.rexweb/token" 2>/dev/null || true
+  cat "$HOME/.rex-stage/token" 2>/dev/null || cat "$HOME/.rexweb/token" 2>/dev/null || true
 }
 
 rex_bin() {
@@ -521,7 +521,7 @@ raw() {
   local body="${2:-}"
   [ -n "$body" ] || body='{}'
   curl --noproxy '*' -s -m "${3:-1}" -X POST "http://127.0.0.1:$port$1" -H 'content-type: application/json' \
-    -H "x-rexstage-token: $(token)" -d "$body"
+    -H "x-rex-stage-token: $(token)" -d "$body"
 }
 
 health_ok() {
@@ -606,7 +606,7 @@ api() {
   local path="$1" body="${2:-}" timeout="${3:-30}" out code
   [ -n "$body" ] || body='{}'
   out="$(curl --noproxy '*' -s -m "$timeout" -w '\n%{http_code}' -X POST "http://127.0.0.1:$port$path" \
-    -H 'content-type: application/json' -H "x-rexstage-token: $(token)" -d "$body")" ||
+    -H 'content-type: application/json' -H "x-rex-stage-token: $(token)" -d "$body")" ||
     die "rex-stage isn't running. Open a pane with \"rex-stage open\" to start it, or run \"rex-stage doctor\"."
   code="${out##*$'\n'}"; out="${out%$'\n'*}"
   if [ "$code" -ge 400 ] 2>/dev/null; then die "$(jq -r '.error // .' <<<"$out" 2>/dev/null || echo "$out")"; fi
@@ -616,7 +616,7 @@ api() {
 wait_loaded() {
   local id="$1" out code
   out="$(curl --noproxy '*' -s -m 35 -w '\n%{http_code}' -X POST "http://127.0.0.1:$port/loaded" \
-    -H 'content-type: application/json' -H "x-rexstage-token: $(token)" \
+    -H 'content-type: application/json' -H "x-rex-stage-token: $(token)" \
     -d "$(jq -nc --arg id "$id" '{id:$id, timeout:30}')")" || out=$'{}\n000'
   code="${out##*$'\n'}"; out="${out%$'\n'*}"
   if [ "$code" -ge 400 ] 2>/dev/null || [ "$code" = 000 ]; then
@@ -626,10 +626,10 @@ wait_loaded() {
 
 pane_bin() {
   local c
-  for c in "$self/rexstage-pane" "$HOME/Applications/RexStage.app/Contents/Resources/rexstage-pane"; do
+  for c in "$self/rex-stage-pane" "$HOME/Applications/RexStage.app/Contents/Resources/rex-stage-pane"; do
     [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
   done
-  die "rexstage-pane not found. Reinstall rex-stage."
+  die "rex-stage-pane not found. Reinstall rex-stage."
 }
 
 parse_tab_index() {
@@ -705,7 +705,7 @@ case "$cmd" in
         *) die "unknown flag for update: $1. Run \"rex-stage update --help\"." ;;
       esac
     done
-    repo="${REXSTAGE_REPO:-x-thooh/rex-stage}"
+    repo="${REX_STAGE_REPO:-x-thooh/rex-stage}"
     cur="$(current_version)"
     latest="$(latest_remote_version "$repo" || true)"
     if [ "$check_only" = 1 ]; then
@@ -737,7 +737,7 @@ case "$cmd" in
     else
       echo "Updating rex-stage from $repo..."
     fi
-    tmp_script="$(mktemp "${TMPDIR:-/tmp}/rexstage-update.XXXXXX.sh")"
+    tmp_script="$(mktemp "${TMPDIR:-/tmp}/rex-stage-update.XXXXXX.sh")"
     dl_ok=0
     if [ -n "$latest" ] && curl -fsSL --connect-timeout 5 -m 30 "https://raw.githubusercontent.com/$repo/v$latest/install.sh" -o "$tmp_script" 2>/dev/null && [ -s "$tmp_script" ]; then
       dl_ok=1
@@ -748,8 +748,8 @@ case "$cmd" in
       rm -f "$tmp_script"
       die "failed to download install.sh from https://github.com/$repo. Check your network connection."
     fi
-    export REXSTAGE_REPO="$repo"
-    [ "$from_source" = 1 ] && export REXSTAGE_FROM_SOURCE=1
+    export REX_STAGE_REPO="$repo"
+    [ "$from_source" = 1 ] && export REX_STAGE_FROM_SOURCE=1
     exec /bin/sh -c 'sh "$1"; rc=$?; rm -f "$1"; exit "$rc"' _ "$tmp_script"
     ;;
 
@@ -776,7 +776,7 @@ case "$cmd" in
     if [ -n "$app" ]; then check 1 app "$app"; else check 0 app "RexStage.app isn't installed. Run ./install.sh in the rex-stage repo"; fi
     rex_cfg_file="${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}"
     rex_cfg_dir="$(dirname "$rex_cfg_file")"
-    if [ -f "$rex_cfg_dir/rexstage/init.lua" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexstage" "$rex_cfg_file"; then
+    if [ -f "$rex_cfg_dir/rex-stage/init.lua" ] && grep -Eqs "require[[:space:]]*\(?[\"']rex-stage" "$rex_cfg_file"; then
       check 1 lua "Shift-Cmd-B and the palette actions are set up"
     else check 0 lua "the rex-stage Lua module isn't set up. Run ./install.sh in the rex-stage repo"; fi
     if [ -f "$cfg" ] && ! jq -e 'type == "object"' "$cfg" >/dev/null 2>&1; then check 0 config "$cfg isn't a valid JSON object"; fi
@@ -827,7 +827,7 @@ case "$cmd" in
       esac
     done
     if [ "$use_stdin" = 1 ]; then
-      tmp_dir="$HOME/.rexstage/tmp"
+      tmp_dir="$HOME/.rex-stage/tmp"
       mkdir -p "$tmp_dir"
       find "$tmp_dir" -type f -name 'pipe-*' -mtime +1 -delete 2>/dev/null || true
       raw_tmp="$tmp_dir/pipe-$(date +%Y%m%d-%H%M%S)-$$.raw"
@@ -883,12 +883,12 @@ case "$cmd" in
     opts=(--shell=none --label stage --json --focus="$focus")
     [ -n "$session" ] && opts+=(-s "$session")
     if [ "$tab" = 1 ]; then
-      res="$("$rb" run "${opts[@]}" -- env REXSTAGE_FOCUS="$focus" "$pb" "$url" 2>&1)" || die "Rex didn't open a tab: $res"
+      res="$("$rb" run "${opts[@]}" -- env REX_STAGE_FOCUS="$focus" "$pb" "$url" 2>&1)" || die "Rex didn't open a tab: $res"
     else
       opts+=(--split="$split")
       [ -n "$ratio" ] && opts+=(--ratio "$ratio")
       [ -n "$anchor" ] && opts+=(-b "$anchor")
-      res="$("$rb" split "${opts[@]}" -- env REXSTAGE_FOCUS="$focus" "$pb" "$url" 2>&1)" || die "Rex didn't open a split: $res"
+      res="$("$rb" split "${opts[@]}" -- env REX_STAGE_FOCUS="$focus" "$pb" "$url" 2>&1)" || die "Rex didn't open a split: $res"
     fi
     id="$(jq -r '.block_ids[0] // empty' <<<"$res" 2>/dev/null)"
     [ -n "$id" ] || die "Rex didn't open a pane: $res"
@@ -1205,11 +1205,11 @@ case "$cmd" in
         api /mode '{}' | jq -r '"open_mode: \(.open_mode) (" + (if .open_mode == "smart" then "local files & localhost -> RexStage, public web -> default browser, Shift/Option -> Open With HUD" elif .open_mode == "ask" then "always show Open With HUD on Cmd+Click" else "always open directly in right Stage pane" end) + ")"'
         ;;
       smart|ask|stage)
-        mkdir -p "$HOME/.rexstage"
-        cfile="$HOME/.rexstage/config.json"
+        mkdir -p "$HOME/.rex-stage"
+        cfile="$HOME/.rex-stage/config.json"
         if [ -f "$cfile" ]; then
           jq -e 'type == "object"' "$cfile" >/dev/null 2>&1 || die "$cfile isn't valid JSON; fix it before changing mode"
-          tmp="$(mktemp "$HOME/.rexstage/.config.XXXXXX")"
+          tmp="$(mktemp "$HOME/.rex-stage/.config.XXXXXX")"
           jq --arg m "$sub" '.open_mode = $m' "$cfile" > "$tmp" && mv "$tmp" "$cfile"
         else
           jq -n --arg m "$sub" '{open_mode: $m}' > "$cfile"

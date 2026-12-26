@@ -2,11 +2,11 @@
 --
 -- Add this to ~/.config/rex/init.lua:
 --
---   require("rexstage").setup{}
+--   require("rex-stage").setup{}
 --
 -- Options, with their defaults:
 --
---   require("rexstage").setup{
+--   require("rex-stage").setup{
 --     key = "shift+cmd+b",           -- open a stage pane; false for no shortcut
 --     open_with_key = "shift+cmd+o", -- Raycast-style Open With picker for terminal links/files; false to disable
 --     split = "right",               -- right, left, above, or below
@@ -22,8 +22,8 @@ local HOME = os.getenv("HOME") or "/"
 local APPDIR = "@APPDIR@"
 if APPDIR:sub(1, 1) == "@" then APPDIR = HOME .. "/Applications" end
 local APP = APPDIR .. "/RexStage.app"
-local PANE = APP .. "/Contents/Resources/rexstage-pane"
-local CLI = APP .. "/Contents/Resources/rexstage"
+local PANE = APP .. "/Contents/Resources/rex-stage-pane"
+local CLI = APP .. "/Contents/Resources/rex-stage"
 
 local defaults = {
   key = "shift+cmd+b",
@@ -44,7 +44,7 @@ local function pane_block(url)
   return rex.layout.block{
     flavor = SHELL,
     label = "stage",
-    options = { command = { "env", "REXSTAGE_FOCUS=true", PANE, url or "" } },
+    options = { command = { "env", "REX_STAGE_FOCUS=true", PANE, url or "" } },
   }
 end
 
@@ -77,14 +77,14 @@ function M.setup(opts)
 
   local where = placement[cfg.split]
   if where == nil then
-    error("rexstage: split must be right, left, above, or below, not " .. tostring(cfg.split), 0)
+    error("rex-stage: split must be right, left, above, or below, not " .. tostring(cfg.split), 0)
   end
   if type(cfg.ratio) ~= "number" or cfg.ratio <= 0 or cfg.ratio >= 1 then
-    error("rexstage: ratio must be a number between 0 and 1, not " .. tostring(cfg.ratio), 0)
+    error("rex-stage: ratio must be a number between 0 and 1, not " .. tostring(cfg.ratio), 0)
   end
 
   rex.action{
-    name = "rexstage_open",
+    name = "rex_stage_open",
     title = "Stage: Open Stage Pane",
     description = "Open a RexStage native WebKit preview pane beside this pane.",
     category = "Stage",
@@ -105,7 +105,7 @@ function M.setup(opts)
   }
 
   rex.action{
-    name = "rexstage_open_tab",
+    name = "rex_stage_open_tab",
     title = "Stage: Open Stage Tab",
     description = "Open a RexStage native WebKit preview pane in a new Rex tab.",
     category = "Stage",
@@ -119,7 +119,7 @@ function M.setup(opts)
   }
 
   rex.action{
-    name = "rexstage_remote",
+    name = "rex_stage_remote",
     title = "Stage: Open Remote Hub",
     description = "Open RexStage Remote Hub on your iPad, iPhone, or remote Mac (all Stage tabs + Tab deliverables + Inbox).",
     category = "Stage",
@@ -130,14 +130,14 @@ function M.setup(opts)
         rex.ui.pick{
           title = "打开 Remote Hub 失败",
           placeholder = "按 Esc 关闭",
-          items = { { id = "err", title = res.stderr:match("^[^\n]+") or "rexstage remote failed", subtitle = "检查远端 Rex 设置 → General → Remote Control" } },
+          items = { { id = "err", title = res.stderr:match("^[^\n]+") or "rex-stage remote failed", subtitle = "检查远端 Rex 设置 → General → Remote Control" } },
         }
       end
     end,
   }
 
   rex.action{
-    name = "rexstage_open_with",
+    name = "rex_stage_open_with",
     title = "Stage: Open Link or File With…",
     description = "Raycast-style picker for links & files in this terminal pane (RexStage vs Default App vs Finder).",
     category = "Stage",
@@ -258,10 +258,10 @@ function M.setup(opts)
   }
 
   if cfg.key then
-    rex.bind(cfg.key, "rexstage_open")
+    rex.bind(cfg.key, "rex_stage_open")
   end
   if cfg.open_with_key then
-    rex.bind(cfg.open_with_key, "rexstage_open_with")
+    rex.bind(cfg.open_with_key, "rex_stage_open_with")
   end
 end
 

@@ -515,7 +515,7 @@ enum RemoteHub {
           if (e.origin !== location.origin) return;
           if (!viewer || e.source !== viewer.contentWindow) return;
           const d = e.data;
-          if (d && d.type === 'rexstage:navigate' && isSafeMediaPath(d.path)) {
+          if (d && d.type === 'rex-stage:navigate' && isSafeMediaPath(d.path)) {
             navigateFrame(d.path, true);
           }
         });

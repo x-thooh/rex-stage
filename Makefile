@@ -8,15 +8,15 @@ VENDOR_FILES := $(wildcard Resources/vendor/* Resources/vendor/fonts/*)
 .PHONY: build install release-archive uninstall clean
 build: $(APP)
 
-$(APP): $(SOURCES) Info.plist bin/rexstage-pane bin/rex-stage uninstall.sh AGENTS.md THIRD_PARTY_NOTICES.md lua/init.lua Resources/AppIcon.icns Resources/icon.png $(VENDOR_FILES)
+$(APP): $(SOURCES) Info.plist bin/rex-stage-pane bin/rex-stage uninstall.sh AGENTS.md THIRD_PARTY_NOTICES.md lua/init.lua Resources/AppIcon.icns Resources/icon.png $(VENDOR_FILES)
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	swiftc -O -swift-version 5 -target $(ARCH)-apple-macos14 $(SOURCES) -o "$(APP)/Contents/MacOS/RexStage"
 	cp Info.plist "$(APP)/Contents/Info.plist"
-	cp bin/rexstage-pane bin/rex-stage uninstall.sh AGENTS.md THIRD_PARTY_NOTICES.md lua/init.lua "$(APP)/Contents/Resources/"
+	cp bin/rex-stage-pane bin/rex-stage uninstall.sh AGENTS.md THIRD_PARTY_NOTICES.md lua/init.lua "$(APP)/Contents/Resources/"
 	if [ -d Resources/vendor ]; then rm -rf "$(APP)/Contents/Resources/vendor" && cp -R Resources/vendor "$(APP)/Contents/Resources/vendor"; fi
 	cp Resources/AppIcon.icns "$(APP)/Contents/Resources/AppIcon.icns"
 	cp Resources/icon.png "$(APP)/Contents/Resources/icon.png"
-	chmod +x "$(APP)/Contents/Resources/rex-stage" "$(APP)/Contents/Resources/rexstage-pane" "$(APP)/Contents/Resources/uninstall.sh"
+	chmod +x "$(APP)/Contents/Resources/rex-stage" "$(APP)/Contents/Resources/rex-stage-pane" "$(APP)/Contents/Resources/uninstall.sh"
 	codesign --force --sign - "$(APP)"
 	touch "$(APP)"
 
@@ -48,7 +48,7 @@ uninstall:
 	rm -f "$(PREFIX)/bin/rexstage"
 	@if [ -L "$(PREFIX)/bin/rexweb" ]; then \
 	  case "$$(readlink "$(PREFIX)/bin/rexweb" 2>/dev/null || true)" in \
-	    *rexstage*|*RexStage*|*RexWeb*) rm -f "$(PREFIX)/bin/rexweb" ;; \
+	    *rex-stage*|*RexStage*|*RexWeb*) rm -f "$(PREFIX)/bin/rexweb" ;; \
 	  esac; \
 	fi
 
