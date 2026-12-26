@@ -40,6 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh |
 rex-stage open localhost:3000                 # 在终端旁预览本地开发服务
 rex-stage open ./README.md                    # 离线 Markdown + Mermaid + KaTeX
 rex-stage diff ./before.png ./after.png       # 图片改前/改后滑杆 Diff
+rex-stage diff ./old.ts ./new.ts              # 代码 Diff，交给 OpenIDEA
 rex-stage open ./demo.mp4                     # 审片播放器（逐帧步进 + 截帧 PNG）
 rex-stage remote                              # 在 iPhone / 远程 Mac 打开远程预览
 rex-stage context --screenshot                # 一键把当前画面上下文回传给 Agent

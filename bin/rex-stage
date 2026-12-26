@@ -19,7 +19,7 @@ Usage:
 
 Panes & Tabs:
   open        Open a URL or local file (reuses the current Rex Tab's stage pane)
-  diff        Open a Before/After interactive split-diff view for two images
+  diff        Compare two versions: images in a stage slider, code/text in OpenIDEA
   remote      Open Remote Stage Hub on your iPhone, iPad, or remote Mac
   open-with   Show the Raycast-style native Open With chooser for a URL or file
   tabs        List, switch, open, or close tabs inside a stage pane
@@ -426,13 +426,15 @@ Usage:
 EOF
     ;;
     diff|compare) cat <<'EOF'
-Open an interactive Before/After split-slider comparison of two local images.
+Show a Before/After comparison of two versions of a file.
 
-Press D inside the viewer to cycle Split / Before / Latest, B to blink-toggle,
-0 to fit, 1 for 100%, and C to toggle backdrop.
+Two images open an interactive split-slider viewer in a stage pane (press D to
+cycle Split / Before / Latest, B to blink-toggle, 0 to fit, 1 for 100%, C to
+toggle backdrop). Anything else — text or whole folders — opens in OpenIDEA
+via "openidea diff BEFORE AFTER" (a third FROM path becomes the common base).
 
 Usage:
-  rex-stage diff BEFORE_IMG AFTER_IMG [-b BLOCK] [-s SESSION] [--focus=BOOL] [--json]
+  rex-stage diff BEFORE AFTER [FROM] [-b BLOCK] [-s SESSION] [--focus=BOOL] [--json] [--stage]
 EOF
     ;;
     context) cat <<'EOF'
@@ -536,6 +538,21 @@ app_path() {
     case "$a" in *.app) [ -d "$a" ] && { printf '%s\n' "$a"; return 0; } ;; esac
   done
   return 0
+}
+
+openidea_bin() {
+  local c
+  for c in "${REX_STAGE_OPENIDEA:-}" "$(command -v openidea 2>/dev/null || true)" "$HOME/.local/bin/openidea" "/Applications/OpenIDEA.app/Contents/Resources/bin/openidea"; do
+    [ -n "$c" ] && [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
+  done
+  return 0
+}
+
+is_image_file() {
+  case "${1##*.}" in
+    png|PNG|jpg|JPG|jpeg|JPEG|webp|WEBP|gif|GIF|svg|SVG|avif|AVIF|bmp|BMP|ico|ICO|heic|HEIC|heif|HEIF) return 0 ;;
+  esac
+  return 1
 }
 
 current_version() {
@@ -1070,9 +1087,10 @@ case "$cmd" in
 
   diff|compare)
     cmd=diff
-    anchor="${REX_BLOCK:-}" session="${REX_SESSION:-}" focus=true json=0 files=()
+    anchor="${REX_BLOCK:-}" session="${REX_SESSION:-}" focus=true json=0 stage=0 files=()
     while [ $# -gt 0 ]; do
       case "$1" in
+        --stage) stage=1; shift ;;
         -b|--block) need $# "$1"; anchor="$2"; shift 2 ;;
         -s|--session) need $# "$1"; session="$2"; shift 2 ;;
         --focus) if [ "${2:-}" = true ] || [ "${2:-}" = false ]; then focus="$2"; shift 2; else focus=true; shift; fi ;;
@@ -1085,11 +1103,31 @@ case "$cmd" in
       esac
     done
     case "$focus" in true|false) ;; *) die "invalid --focus \"$focus\": use true or false" ;; esac
-    [ ${#files[@]} -eq 2 ] || die "diff needs BEFORE and AFTER image paths. Run \"rex-stage diff --help\"."
+    [ ${#files[@]} -ge 2 ] && [ ${#files[@]} -le 3 ] || die "diff needs BEFORE and AFTER paths (and optional FROM base). Run \"rex-stage diff --help\"."
     before="$(resolve_target "${files[0]}")"
     after="$(resolve_target "${files[1]}")"
-    [ -f "$before" ] || die "before image not found: $before"
-    [ -f "$after" ] || die "after image not found: $after"
+    from=""
+    if [ ${#files[@]} -eq 3 ]; then from="$(resolve_target "${files[2]}")"; [ -e "$from" ] || die "base not found: $from"; fi
+    [ -e "$before" ] || die "before not found: $before"
+    [ -e "$after" ] || die "after not found: $after"
+    # Images get the in-pane slider; everything else (code, text, folders) goes to OpenIDEA.
+    if [ "$stage" = 0 ] && [ ${#files[@]} -eq 2 ] && is_image_file "$before" && is_image_file "$after"; then
+      stage=1
+    fi
+    if [ "$stage" = 0 ]; then
+      oi="$(openidea_bin)"
+      [ -n "$oi" ] || die "OpenIDEA CLI not found. Install OpenIDEA's \"openidea\" command (OpenIDEA: Install 'openidea' Command), or pass two image files to use the stage diff. Or set REX_STAGE_OPENIDEA to the openidea path."
+      if [ -n "$from" ] && ! "$oi" diff "$before" "$after" "$from" 2>/dev/null; then
+        # Older OpenIDEA builds reject the common-base form; fall back to a plain two-way diff.
+        echo "rex-stage: this OpenIDEA build rejected the base path; showing a two-way diff instead." >&2
+        from=""
+      fi
+      if [ -z "$from" ]; then
+        "$oi" diff "$before" "$after" || die "openidea diff failed for $before vs $after."
+      fi
+      if [ "$json" = 1 ]; then jq -nc --arg before "$before" --arg after "$after" --arg base "$from" '{app:"OpenIDEA", before:$before, after:$after, base:(if $base=="" then null else $base end)}'; fi
+      exit 0
+    fi
     [ -n "$session" ] || session="$(current_session)"
     ensure_app
     out="$(api /compare "$(jq -nc --arg b "$before" --arg a "$after" --arg s "$session" --arg blk "$anchor" --argjson f "$focus" \

@@ -41,7 +41,8 @@ tab or session.
 id=$(rex-stage open --focus=false localhost:3000) || echo "load failed: see stderr"
 rex-stage open --focus=false ./report.html   # adds/focuses a tab in the same pane
 rex-stage open --focus=false ./ROADMAP.md    # offline Markdown + Mermaid + KaTeX
-rex-stage diff ./before.png ./after.png      # interactive Before/After split diff
+rex-stage diff ./before.png ./after.png      # images: interactive Before/After split slider
+rex-stage diff ./old.ts ./new.ts            # code/text: opens `openidea diff` (OpenIDEA)
 rex-stage remote [-b "$id"] [--url-only]     # open Remote Stage Hub on iPhone / remote Mac
 rex-stage context -b "$id" --screenshot      # structured Stage context for agents
 rex-stage tabs -b "$id"                      # list tabs inside the pane

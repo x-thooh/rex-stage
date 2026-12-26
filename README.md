@@ -40,6 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/x-thooh/rex-stage/main/install.sh |
 rex-stage open localhost:3000                 # preview a local dev server beside your terminal
 rex-stage open ./README.md                    # offline Markdown + Mermaid + KaTeX
 rex-stage diff ./before.png ./after.png       # interactive Before/After image diff
+rex-stage diff ./old.ts ./new.ts              # code diff, opens in OpenIDEA
 rex-stage open ./demo.mp4                     # video player with frame step & PNG capture
 rex-stage remote                              # open Remote Stage Hub on iPhone / remote Mac
 rex-stage context --screenshot                # send current preview context back to your agent
